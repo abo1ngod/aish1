@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار التفسير - لوحة الإدارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+:root{
+  --navy:#1B2F4B; --blue:#2F6DB5; --sky:#E8F0FA; --bg:#F2F6FA; --card:#fff; --line:#D9E2EE;
+  --ink:#1D2733; --mute:#5E6B7C; --gold:#C9A24D; --ok:#2E8B57; --okbg:#E6F4EC; --bad:#C0392B; --badbg:#FBE9E7; --warn:#B7791F;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo','Tajawal','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.7}
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+.top .in{max-width:980px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h1{font-size:1.05rem;margin:0;font-weight:700}
+.top .who{font-size:.85rem;opacity:.92;display:flex;gap:10px;align-items:center}
+.top button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:2px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:16px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(27,47,75,.05)}
+h2{font-size:1.25rem;margin:.2rem 0 .8rem;color:var(--navy)}
+h3{font-size:1.05rem;margin:.2rem 0 .6rem;color:var(--navy)}
+p{margin:.3rem 0}
+.mute{color:var(--mute);font-size:.9rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none;min-height:44px}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled,.btn.dis{background:#B9C4D2;cursor:not-allowed;filter:none}
+.btn.navy{background:var(--navy)} .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.bad{background:var(--bad)} .btn.sm{padding:5px 12px;min-height:34px;font-size:.88rem;border-radius:9px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.g3,.g4{grid-template-columns:repeat(2,1fr)} .g2{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.95rem}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,109,181,.15)}
+.tag{display:inline-block;font-size:.78rem;padding:1px 10px;border-radius:99px;background:var(--sky);color:var(--blue);font-weight:600}
+.tag.ok{background:var(--okbg);color:var(--ok)} .tag.bad{background:var(--badbg);color:var(--bad)} .tag.warn{background:#FFF4DC;color:var(--warn)}
+.slot{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#fff}
+.slot b{display:block;font-size:1.5rem;color:var(--navy)}
+.slot.cur{border-color:var(--blue);background:var(--sky)} .slot.lock{opacity:.7;background:#F7F8FA}
+.ltr{direction:ltr;unicode-bidi:embed;display:inline-block}
+/* exam */
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .25s}
+.qtext{font-size:1.2rem;font-weight:700;color:var(--navy);margin:8px 0 14px;line-height:1.9}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:1.02rem;color:var(--ink);cursor:pointer;min-height:52px}
+.opt span{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sky);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.opt:hover{border-color:#9DB9DD}
+.opt.sel{border-color:var(--blue);background:var(--sky)} .opt.sel span{background:var(--blue);color:#fff}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px} .tf .opt{justify-content:center;font-size:1.15rem;font-weight:700}
+.qn{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.qn button{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:.85rem;cursor:pointer;color:var(--mute)}
+.qn button.done{background:var(--sky);border-color:#9DB9DD;color:var(--blue)} .qn button.cur{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ring{width:150px;height:150px;border-radius:50%;margin:6px auto;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--line) 0)}
+.ring div{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.9rem;font-weight:800;color:var(--navy);line-height:1.2;text-align:center}
+.rv{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.rv.ok{border-color:#A8D5BB;background:#FAFDFB} .rv.no{border-color:#F0B8B0;background:#FFFBFA}
+.rv .q{font-weight:700;margin:4px 0}
+.ans{font-size:.95rem;padding:3px 10px;border-radius:8px;margin-top:4px;display:inline-block}
+.ans.g{background:var(--okbg);color:var(--ok)} .ans.r{background:var(--badbg);color:var(--bad)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;z-index:99;max-width:90%;text-align:center}
+canvas.cert{width:100%;max-width:420px;border:1px solid var(--line);border-radius:10px;display:block;margin:10px auto;box-shadow:0 4px 18px rgba(27,47,75,.15)}
+/* admin */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid #EDF1F6;white-space:nowrap}
+th{background:#F5F8FC;color:var(--navy);cursor:pointer;user-select:none;position:sticky;top:0}
+td.wrap{white-space:normal;min-width:260px}
+tr:hover td{background:#FAFCFF}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.6rem;color:var(--navy)} .stat span{font-size:.85rem;color:var(--mute)}
+.hb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.9rem}
+.hb .l{width:90px;flex:none;color:var(--mute)} .hb .t{flex:1;background:var(--line);border-radius:6px;height:20px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--blue)} .hb .v{width:80px;flex:none;font-weight:700;color:var(--navy)}
+.ov{position:fixed;inset:0;background:rgba(15,25,40,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px}
+.ov .box{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:18px}
+@media print{.top,.no-print{display:none!important}}
+
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin:14px 0}
+.slot b{font-size:1.35rem}
+main.wide{max-width:1240px}
+
+.net{position:fixed;top:0;left:0;right:0;z-index:100;background:#B7791F;color:#fff;text-align:center;font-size:.85rem;padding:4px 8px}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:.78rem;font-weight:700;margin-inline-start:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sky);padding:5px;border-radius:12px;margin-bottom:12px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:9px;font:inherit;font-weight:700;color:var(--navy);cursor:pointer}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(27,47,75,.15)}
+.pin{letter-spacing:.6em;text-align:center;font-size:1.3rem;direction:ltr}
+.chat{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.bub{max-width:85%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.bub small{display:block;font-size:.75rem;color:var(--mute);margin-top:3px}
+.bub.me{align-self:flex-start;background:var(--sky);border-bottom-right-radius:4px}
+.bub.other{align-self:flex-end;background:#fff;border:1.5px solid var(--line);border-bottom-left-radius:4px}
+.thr{cursor:pointer}.thr:hover{border-color:#9DB9DD}
+.thr.new{border-color:var(--gold);background:#FFFCF3}
+.hint{font-size:.8rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><h1>🛠 لوحة إدارة اختبار التفسير</h1><div class="who" id="who"></div></div></div>
+<main id="app" class="wide"></main>
+<script>
+(function(){'use strict';
+/* ===================== الإعدادات (يمكنك تعديلها) ===================== */
+const CFG = {
+  COURSE: 'مقرر الدراسات الإسلامية (التفسير)', // اسم المقرر يظهر في الشهادة
+  SCHOOL: 'ثانوية عشيرة',                        // اسم المدرسة
+  TEACHER: 'عائش العتيبي',                       // اسم المعلم
+  ENCOURAGE: 'بارك الله في علمك ونفع بك',       // عبارة أسفل الشهادة
+  ATTEMPTS: 3,                                  // عدد المحاولات
+  GAP_HOURS: 5,                                 // الساعات بين كل محاولتين
+  MCQ_N: 20,                                    // عدد أسئلة الاختيار من متعدد
+  TF_N: 10,                                     // عدد أسئلة الصواب والخطأ
+  PASS_PCT: 60,                                 // نسبة النجاح %
+  MIN_SECONDS: 90,                              // أقل زمن مقبول للتسليم (حماية)
+  PIN_TRIES: 3,                                 // محاولات الرمز الخاطئة قبل الانتظار
+  PIN_WAIT_SEC: 60,                             // مدة الانتظار بالثواني
+  ADMIN_PASSWORD: 'admin123',                 // كلمة مرور صفحة الإدارة
+  ROOT: 'q1448',                                // عقدة قاعدة البيانات
+  SECRET: 'tafsir-dfrslqg6'                     // لا تغيّر هذا السطر
+};
+const FIREBASE = {
+  apiKey: "AIzaSyBxPO6RKsQ1Cq-mqlCpFTrCuIyxnYdB37U",
+  authDomain: "studentsystem-c1ab1.firebaseapp.com",
+  databaseURL: "https://studentsystem-c1ab1-default-rtdb.firebaseio.com",
+  projectId: "studentsystem-c1ab1",
+  storageBucket: "studentsystem-c1ab1.firebasestorage.app",
+  messagingSenderId: "112215023848",
+  appId: "1:112215023848:web:0adba326a527ee7e37e95d"
+};
+const GRADES = ['أول ثانوي', 'ثاني ثانوي', 'ثالث ثانوي'];
+const BANK = {"lessons":{"1":"التعريف بعلم التفسير ونشأته","2":"أهمية علم التفسير وضوابطه","3":"أبرز المؤلفات الموثوقة في التفسير","4":"التقنية في خدمة القرآن الكريم وتفسيره","5":"تفسير سورة الفاتحة","6":"تفسير سورة يونس (3-10)","7":"تفسير سورة يونس (26-33)","8":"تفسير سورة يونس (62-70)","9":"تفسير سورة هود (96-108)","10":"تفسير سورة هود (112-123)","11":"تفسير سورة يوسف (46-57)","12":"تفسير سورة يوسف (102-111)","13":"تفسير سورة الرعد (8-15)","14":"تفسير سورة الرعد (19-29)","15":"تفسير سورة إبراهيم (24-31)","16":"تفسير سورة إبراهيم (42-52)","17":"تفسير سورة الحجر (28-50)","18":"تفسير سورة الحجر (85-99)","19":"تفسير سورة النحل (10-18)","20":"تفسير سورة النحل (112-117)","21":"تفسير سورة النحل (120-128)","22":"تفسير سورة الإسراء (23-30)","23":"تفسير سورة الإسراء (31-39)","24":"تفسير سورة الإسراء (78-87)","25":"تفسير سورة الإسراء (105-111)"},"m":[{"id":"m1","l":1,"q":"أعلى أنواع التفسير منزلةً هو التفسير بـ:","o":["الرأي المحمود","المأثور","اللغة العربية"],"h":"231mwn1otqpbmaw026l5f"},{"id":"m2","l":1,"q":"كان الصحابة رضي الله عنهم لا يتجاوزون ... آيات حتى يتعلموا ما فيها من العلم والعمل:","o":["خمس","عشر","عشرين"],"h":"81l299v9a9236928hb9ak"},{"id":"m3","l":1,"q":"من أبرز العلماء الذين استقلّ التفسير على أيديهم كعلمٍ قائم بذاته يفسّر القرآن سورةً سورة:","o":["ابن جرير الطبري","سفيان بن عيينة","ابن مسعود"],"h":"3qdjp1jmabizs5zwlsl2"},{"id":"m4","l":2,"q":"ما أصحّ طرق التفسير التي يبدأ بها المفسّر؟","o":["تفسير القرآن بالسنة","تفسير القرآن بالقرآن","تفسير القرآن بالرأي"],"h":"14tm5m6hlky28tqheo28qe"},{"id":"m5","l":2,"q":"في قوله تعالى {ذُقْ إِنَّكَ أَنتَ الْعَزِيزُ الْكَرِيمُ} يدلّ السياق على:","o":["المدح والثناء","التحقير والتهكم","الوصف الحقيقي"],"h":"1trcy8hn8an1ijgwp3azgy"},{"id":"m6","l":2,"q":"أيّ الضوابط الآتية تحمي المفسّر من حمل ألفاظ القرآن على هواه؟","o":["سلامة العقيدة","كثرة الحفظ","جمال الخط"],"h":"wka968rjfbts2nncbqzl"},{"id":"m7","l":3,"q":"أيّ الكتب الآتية يُعدّ أصحّ كتب التفسير وأجمعها، ويُلقَّب مؤلفه بـ«شيخ المفسرين»؟","o":["تفسير الطبري","تفسير السعدي","تفسير الجلالين"],"h":"7v3fqlok5g21eb65nkrja"},{"id":"m8","l":3,"q":"يتميز تفسير «أضواء البيان» للشنقيطي بـ:","o":["جمع الروايات الضعيفة","العناية بالأحكام الفقهية وتفسير القرآن بالقرآن","الاختصار الشديد"],"h":"px24brggwo1agugsa4tnp"},{"id":"m9","l":3,"q":"مؤلف كتاب «تفسير القرآن العظيم» هو:","o":["جلال الدين السيوطي","ابن كثير الدمشقي","عبد الرحمن السعدي"],"h":"1o9gdpf82kh1wzlq9vbu7s"},{"id":"m10","l":4,"q":"أيّ التطبيقات الآتية يتيح للطالب حلّ الواجبات وإرسال التسجيل الصوتي للمعلم؟","o":["آيات","مصحف مدرستي","الباحث القرآني"],"h":"1df3glcz1fi767rxdan1m"},{"id":"m11","l":4,"q":"ما الجهة المشرفة على برنامج «آيات» لخدمة القرآن الكريم؟","o":["وزارة التعليم","جامعة الملك سعود","مجمع الملك فهد"],"h":"21s6unk56o41cg6qtvz2mx"},{"id":"m12","l":4,"q":"كم عدد المواقع المتخصصة التي أنشأها مجمع الملك فهد لطباعة المصحف الشريف لخدمة القرآن؟","o":["10 مواقع","16 موقعاً","5 مواقع"],"h":"28u3nmex120mu6tnnf5jm"},{"id":"m13","l":5,"q":"المقصود بـ (يوم الدين) في سورة الفاتحة:","o":["يوم الجمعة","يوم الجزاء والحساب","يوم العيد"],"h":"1a07z0exkma1zmc4x5tydf"},{"id":"m14","l":5,"q":"في سورة الفاتحة وُصف الذين عرفوا الحق ولم يتبعوه بـ:","o":["المغضوب عليهم","الضالين","المنعم عليهم"],"h":"20541vfww6v11w8mghlzjp"},{"id":"m15","l":5,"q":"قُدِّمت العبادة على الاستعانة في قوله تعالى {إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ} لأن:","o":["الاستعانة أهم من العبادة","العبادة هي الغاية والمقصود، والاستعانة وسيلة إليها","مراعاة الفاصلة فقط"],"h":"2bqz5jz3p87669ey8xzk9"},{"id":"m16","l":6,"q":"ما الحكمة من تقدير الله منازل القمر كما في سورة يونس؟","o":["للإنارة ليلاً فقط","لتعلموا عدد السنين والحساب","لزينة السماء"],"h":"6hmdxq3t822dukc2wvvhf"},{"id":"m17","l":6,"q":"وصف الله في سورة يونس الذين لا يرجون لقاءه بأنهم:","o":["رضوا بالحياة الدنيا واطمأنوا بها","يجاهدون في سبيله","يتفكرون في الخلق"],"h":"iajnc0fzs01f202x93ncb"},{"id":"m18","l":6,"q":"آخر دعاء أهل الجنة كما في سورة يونس هو:","o":["سبحانك اللهم","الحمد لله رب العالمين","سلام عليكم"],"h":"1n73n7qahff8skupq0dr2"},{"id":"m19","l":7,"q":"المقصود بـ (الزيادة) في قوله تعالى {لِّلَّذِينَ أَحْسَنُوا الْحُسْنَىٰ وَزِيَادَةٌ}:","o":["القصور والحور العين","النظر إلى وجه الله الكريم","طول العمر في الجنة"],"h":"1ejwyapa20d1yzly62y48o"},{"id":"m20","l":7,"q":"معنى كلمة (قتر) في قوله تعالى {وَلَا يَرْهَقُ وُجُوهَهُمْ قَتَرٌ وَلَا ذِلَّةٌ}:","o":["سواد وغبار","نور وضياء","حزن وبكاء"],"h":"1pz3755hy8o4o00x2no4a"},{"id":"m21","l":7,"q":"احتجّ الله على المشركين لإثبات توحيد الألوهية بإقرارهم بـ:","o":["توحيد الأسماء والصفات","توحيد الربوبية","الإيمان بالكتب"],"h":"74ybeaxaiqiw4rhg6xxa"},{"id":"m22","l":8,"q":"أولياء الله كما عرّفتهم سورة يونس هم:","o":["الذين تركوا الدنيا واعتزلوا الناس","الذين آمنوا وكانوا يتقون","أصحاب الكرامات الخارقة"],"h":"201sf3xv4qk1yx06x3nygj"},{"id":"m23","l":8,"q":"الحكمة من جعل الله الليل كما في سورة يونس:","o":["للعمل والكسب","للسكن والراحة","للخوف والوحشة"],"h":"1l0u68uq2v51c52nvaop1x"},{"id":"m24","l":8,"q":"وصف الله قول المشركين {اتَّخَذَ اللَّهُ وَلَدًا} بأنه:","o":["اجتهاد مقبول","افتراء وكذب بلا سلطان","تعظيم لله"],"h":"2ftk0vqf9vdo0schp57de"},{"id":"m25","l":9,"q":"المراد بـ {الْوِرْدُ الْمَوْرُودُ} في قصة فرعون من سورة هود:","o":["الماء العذب","مدخل النار","قصور الجنة"],"h":"y9r4s3y4a01cioclp0nse"},{"id":"m26","l":9,"q":"وصف الله يوم القيامة في سورة هود بأنه يوم:","o":["قصير","مشهود","مظلم"],"h":"q0giit9a141citdd6erhl"},{"id":"m27","l":9,"q":"معنى (غير مجذوذ) في وصف عطاء أهل الجنة:","o":["غير مقطوع","غير كثير","غير معلوم"],"h":"221himls5a18j8wyhi95s"},{"id":"m28","l":10,"q":"معنى قوله تعالى {وَلَا تَرْكَنُوا إِلَى الَّذِينَ ظَلَمُوا}:","o":["لا تحاربوهم","لا تميلوا إليهم","لا تدعوهم"],"h":"19jlr0fj5ms1ebx1g8mxw2"},{"id":"m29","l":10,"q":"القاعدة الشرعية المستنبطة من قوله تعالى {إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ} هي:","o":["الطاعات تكفر الذنوب","الذنوب تبطل الطاعات","السيئة تمحو الحسنة"],"h":"2myqe0tu4v7dxgiq4qox"},{"id":"m30","l":10,"q":"الغاية من قصّ قصص الرسل على النبي ﷺ كما في آخر سورة هود:","o":["معرفة الأنساب","تثبيت فؤاده","التسلية والترفيه"],"h":"1eaaq7jpmgxxv8gfz3mlb"},{"id":"m31","l":11,"q":"ما الوصف الذي وصف به يوسف عليه السلام نفسه حين طلب تولّي خزائن الأرض؟","o":["قوي أمين","حفيظ عليم","غني كريم"],"h":"1kjhgigtu0124t3a75jl0m"},{"id":"m32","l":11,"q":"معنى كلمة (حصحص) في قوله تعالى {الْآنَ حَصْحَصَ الْحَقُّ}:","o":["ضاع واختفى","ظهر وانكشف","التبس وغمض"],"h":"1s80jej7s3u1wfgdspt6zw"},{"id":"m33","l":11,"q":"اعتمدت خطة يوسف عليه السلام لمواجهة سنوات القحط على:","o":["زيادة الضرائب","الادخار وحفظ النعمة","طلب المساعدات الخارجية"],"h":"1cp6udr386468e56qk5rf"},{"id":"m34","l":12,"q":"تكون الدعوة إلى الله كما في قوله تعالى {أَدْعُو إِلَى اللَّهِ عَلَىٰ بَصِيرَةٍ} على:","o":["مال","بصيرة وعلم","قوة وسلطة"],"h":"2a4seis469bxszvlvwnsw"},{"id":"m35","l":12,"q":"معنى قوله تعالى {حَتَّىٰ إِذَا اسْتَيْأَسَ الرُّسُلُ}:","o":["فقدوا الأمل في إيمان أقوامهم","يئسوا من رحمة الله","ماتوا جميعاً"],"h":"cwm2u3xics1j789s7k4y3"},{"id":"m36","l":12,"q":"وصف الله قصص الأنبياء في ختام سورة يوسف بأنها:","o":["عبرة لأولي الألباب","أساطير الأولين","تسلية للناس"],"h":"2c22s6o6ykv2ekp4jen8f1"},{"id":"m37","l":13,"q":"معنى (المعقبات) في قوله تعالى {لَهُ مُعَقِّبَاتٌ مِّن بَيْنِ يَدَيْهِ وَمِنْ خَلْفِهِ}:","o":["الشياطين","الملائكة الحفظة","النجوم"],"h":"1mt84po6msa27ybx1c70s4"},{"id":"m38","l":13,"q":"القانون الإلهي في قوله تعالى {إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ} مرتبط بـ:","o":["تغير ما في نفوس الناس","تغير الزمان","تغير المكان"],"h":"1cjazk6qhf4qkskiqolsg"},{"id":"m39","l":13,"q":"تسبيح الرعد بحمد الله كما في سورة الرعد هو تسبيح:","o":["حقيقي دال على الخضوع","مجازي","خيالي"],"h":"23l6gpsl18c1bwck18r79l"},{"id":"m40","l":14,"q":"معنى (جنات عدن) في سورة الرعد:","o":["جنات إقامة دائمة","بساتين مؤقتة","حدائق الدنيا"],"h":"1ehyh58h3sn29tclnfmb37"},{"id":"m41","l":14,"q":"معنى قوله تعالى {وَيَدْرَءُونَ بِالْحَسَنَةِ السَّيِّئَةَ}:","o":["يدفعون السيئة بالإحسان","يردون السيئة بمثلها","ينسون السيئة"],"h":"ufobi8aotr1gf58gjshf8"},{"id":"m42","l":14,"q":"تطمئن القلوب كما في سورة الرعد بـ:","o":["جمع المال","ذكر الله","السفر والترحال"],"h":"273bhe7l1jx1kxl23posyp"},{"id":"m43","l":15,"q":"شبّه الله الكلمة الطيبة في سورة إبراهيم بـ:","o":["شجرة طيبة أصلها ثابت","شجرة خبيثة اجتثت","جبل راسخ"],"h":"1radufrwrsk5p883t5j8k"},{"id":"m44","l":15,"q":"المراد بـ (دار البوار) التي أحلّ الكفار قومهم فيها:","o":["الدنيا","جهنم","القبر"],"h":"1ekmsvxv1lk161qwl1vg4q"},{"id":"m45","l":15,"q":"قوله تعالى {لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ} يدل على أن الشكر سبب لـ:","o":["بقاء النعمة وزيادتها","زوال النعمة","ثبات النعمة دون زيادة"],"h":"xu84vqm4xy1d5z9kzx0r6"},{"id":"m46","l":16,"q":"معنى كلمة (مُهْطِعِينَ) في وصف الناس يوم القيامة:","o":["مسرعين مع الذل","مبطئين","نائمين"],"h":"8r21r0coq0au4ukl0jis"},{"id":"m47","l":16,"q":"معنى (مقرنين في الأصفاد) في وصف المجرمين:","o":["مكرمين في المجالس","مقيدين بالسلاسل والقيود","طلقاء الأيدي"],"h":"mpcve5vjactpx6uj6pfc"},{"id":"m48","l":16,"q":"ثياب أهل النار (سرابيلهم) كما في سورة إبراهيم مصنوعة من:","o":["قطران (نحاس مذاب)","حرير","صوف"],"h":"10pcc9n3d6i7q0dmigrbg"},{"id":"m49","l":17,"q":"المادة التي خُلق منها آدم عليه السلام كما في سورة الحجر:","o":["نار سموم","صلصال من حمأ مسنون","نور"],"h":"3b74to03b52eu4rszg9qn"},{"id":"m50","l":17,"q":"استثنى إبليس من إغوائه صنفاً واحداً هم:","o":["المخلصون","الأغنياء","الأقوياء"],"h":"1ti3ffb7o9tiaaxec8avp"},{"id":"m51","l":17,"q":"عدد أبواب جهنم كما ورد في سورة الحجر:","o":["ثمانية","سبعة","ثلاثة"],"h":"13i12d4e9t4vffguhhwwl"},{"id":"m52","l":18,"q":"المراد بـ {سَبْعًا مِّنَ الْمَثَانِي} في سورة الحجر:","o":["السبع الطوال","سورة الفاتحة","آيات السجود"],"h":"196l135es1s1txsubkpdnw"},{"id":"m53","l":18,"q":"معنى قوله تعالى {فَاصْدَعْ بِمَا تُؤْمَرُ}:","o":["أسر بالدعوة","اجهر بالدعوة","هاجر"],"h":"900szoozmcm58byp45x4"},{"id":"m54","l":18,"q":"المراد بـ (اليقين) في قوله تعالى {وَاعْبُدْ رَبَّكَ حَتَّىٰ يَأْتِيَكَ الْيَقِينُ}:","o":["العلم","الموت","النصر"],"h":"1qihrlbnc4y1he27t7r1m2"},{"id":"m55","l":19,"q":"الفائدة من الجبال الرواسي كما في سورة النحل:","o":["للزينة","لتثبيت الأرض أن تميد","لتخزين الماء"],"h":"1giw2fdbxup2523rd8njg2"},{"id":"m56","l":19,"q":"مما يستخرجه الإنسان من البحر كما في سورة النحل:","o":["اللحم الطري والحلية","الحديد والنحاس","الذهب والفضة"],"h":"2bqq7sw716r1yytaz2unrk"},{"id":"m57","l":19,"q":"معنى قوله تعالى {وَإِن تَعُدُّوا نِعْمَةَ اللَّهِ لَا تُحْصُوهَا}:","o":["أن نعم الله لا يمكن حصرها وعدّها","أن نعم الله يسهل حصرها","أن نعم الله قليلة"],"h":"2twq0z1bof1dvymqyfbaw"},{"id":"m58","l":20,"q":"عاقبة القرية التي كفرت بأنعم الله كما في سورة النحل:","o":["زيادة في المال","لباس الجوع والخوف","الأمن والاستقرار"],"h":"en4k8ha7e21hm5jjl37f9"},{"id":"m59","l":20,"q":"التحليل والتحريم بلا دليل شرعي يُعدّ:","o":["افتراءً على الله","اجتهاداً مأجوراً","حرية شخصية"],"h":"8arvltnh3o1pim7ssmsdl"},{"id":"m60","l":20,"q":"من الأطعمة المحرمة المذكورة في سورة النحل:","o":["لحم الإبل","لحم الخنزير","السمك"],"h":"13lzwvdrbyuz7dcq2txp9"},{"id":"m61","l":21,"q":"معنى كلمة (أمة) في وصف إبراهيم عليه السلام {إِنَّ إِبْرَاهِيمَ كَانَ أُمَّةً}:","o":["جماعة من الناس","إماماً قدوة جامعاً للخير","ديناً ومذهباً"],"h":"2elisd4gajg198twt6mo8t"},{"id":"m62","l":21,"q":"الأسلوب الأمثل في دعوة المعاندين كما في سورة النحل هو:","o":["الجدال بالتي هي أحسن","العنف والقوة","الترك والإهمال"],"h":"1jg2o29nq7fr29qnwkp7n"},{"id":"m63","l":21,"q":"المعية في قوله تعالى {إِنَّ اللَّهَ مَعَ الَّذِينَ اتَّقَوا} هي معية:","o":["عامة (بالعلم)","خاصة (بالنصر والتأييد)","مكانية"],"h":"21bgzdg4uvs1c9dce3ns50"},{"id":"m64","l":22,"q":"أدنى كلمة نهى الله عن قولها للوالدين في سورة الإسراء هي:","o":["لا","أف","لِمَ"],"h":"evgay7pk2n2cm4s0attpt"},{"id":"m65","l":22,"q":"وصف الله المبذّرين في سورة الإسراء بأنهم:","o":["إخوان الشياطين","سفهاء","ضعفاء العقول"],"h":"1fix22wn8zy12kv05gqiyh"},{"id":"m66","l":22,"q":"قوله تعالى {وَلَا تَجْعَلْ يَدَكَ مَغْلُولَةً إِلَىٰ عُنُقِكَ} كناية عن النهي عن:","o":["البخل","السرقة","الضرب"],"h":"d8zngt5i9aeok53kof1g"},{"id":"m67","l":23,"q":"كان السبب الذي نهى الله عن قتل الأولاد بسببه هو الخوف من:","o":["العار","الإملاق (الفقر)","المرض"],"h":"1elg2vz5iijcl9ygrr9vn"},{"id":"m68","l":23,"q":"قوله تعالى {وَلَا تَقْفُ مَا لَيْسَ لَكَ بِهِ عِلْمٌ} نهيٌ عن:","o":["القول بلا علم والظن","التعلم","السؤال"],"h":"fwycw2w7yz11p0qpqhwbn"},{"id":"m69","l":23,"q":"جعل الله لولي المقتول ظلماً «سلطاناً»، والمقصود به:","o":["الحكم والملك","حق القصاص أو الدية","أخذ مال القاتل"],"h":"nv7l1ft3r618n9h058z9l"},{"id":"m70","l":24,"q":"المراد بـ {وَقُرْآنَ الْفَجْرِ} في سورة الإسراء:","o":["قراءة القرآن صباحاً","صلاة الفجر","أذكار الصباح"],"h":"2395po05hyqd7vbk6wjxs"},{"id":"m71","l":24,"q":"المقام المحمود الذي وعد الله به نبيه ﷺ هو:","o":["الشفاعة العظمى يوم القيامة","ملك الدنيا","كثرة الأتباع"],"h":"a66yzwygd11xs0qdh9f3q"},{"id":"m72","l":24,"q":"علم حقيقة الروح عند:","o":["الأنبياء","الله وحده","العلماء"],"h":"13p8ezghs4gpvwunum9s6"},{"id":"m73","l":25,"q":"الحكمة من نزول القرآن مفرّقاً على مُكث:","o":["ليقرأ على الناس بتؤدة وتثبيت","لأنه طويل","لنسخ الكتب السابقة"],"h":"1z5eycqsxwg59fwgvx2k7"},{"id":"m74","l":25,"q":"حال الذين أوتوا العلم من قبله إذا تُلي عليهم القرآن كما في آخر سورة الإسراء:","o":["يجادلون","يخرون للأذقان يبكون","يستمعون بصمت فقط"],"h":"1opm4qichr6iq1ly4ijza"},{"id":"m75","l":25,"q":"المراد بقوله تعالى {وَلَا تَجْهَرْ بِصَلَاتِكَ وَلَا تُخَافِتْ بِهَا}:","o":["السرية التامة","التوسط بين الجهر والسر","الجهر الشديد"],"h":"24rdg5cukcpaj258z07es"}],"t":[{"id":"t1","l":1,"q":"بدأ تدوين التفسير مستقلاً عن الحديث منذ عهد النبي ﷺ.","e":"بدأ ضمن الحديث ثم استقل لاحقاً.","h":"1i6pwcklx9fkwjcrcn71b"},{"id":"t2","l":1,"q":"التفسير بالرأي المحمود اجتهاد صادر عن هوى وجهل.","e":"هذا هو الرأي المذموم؛ أما المحمود فمبني على علم.","h":"1hfvnmm7wnz1kh82zfwtfn"},{"id":"t3","l":1,"q":"تميز تفسير الصحابة بأنهم أهل اللسان العربي وشهدوا التنزيل.","e":"","h":"24hs6fyljehjmw99az8ym"},{"id":"t4","l":2,"q":"يجوز لمن يتقن اللغة العربية فقط أن يفسر القرآن دون الرجوع للسنة.","e":"لا بد من المصادر الشرعية.","h":"vzqgp1qyfl5l3kw1sizr"},{"id":"t5","l":2,"q":"تفسير القرآن بأقوال الصحابة مقدم على تفسيره بأقوال التابعين.","e":"","h":"280w02andzt1zgovti16qe"},{"id":"t6","l":2,"q":"مراعاة السياق ضروري لفهم مراد الله في الآيات.","e":"","h":"1u8fj2hmjobz4dt4a7ia6"},{"id":"t7","l":3,"q":"كتاب \"الدر المنثور\" للسيوطي يعتمد على التفسير بالرأي العقلي.","e":"هو تفسير بالمأثور.","h":"11l6453vou01ev9zcjtl1z"},{"id":"t8","l":3,"q":"يتميز تفسير السعدي بذكر المعنى الإجمالي بأسلوب سهل وميسر.","e":"","h":"253x662ujplx4iz0mv3o7"},{"id":"t9","l":3,"q":"منهج ابن كثير في التفسير يبدأ بذكر الأحاديث قبل الآيات المناسبة.","e":"يذكر الآية ثم يفسرها بالآية ثم بالحديث.","h":"114xh2gtsfeka0tojn5vi"},{"id":"t10","l":4,"q":"جميع تطبيقات القرآن الموجودة في متاجر الهواتف موثوقة وصحيحة.","e":"يجب تحري الموثوقية.","h":"gcvyi677rj1hbh34t5smd"},{"id":"t11","l":4,"q":"يقدم مجمع الملك فهد خدمات رقمية تشمل ترجمات معاني القرآن.","e":"","h":"jpnhgod88a76d9z50v0h"},{"id":"t12","l":4,"q":"تتيح التقنية الحديثة الوصول السريع لكتب التفسير المعتمدة.","e":"","h":"2au3rby1zbdwgjsv71enw"},{"id":"t13","l":5,"q":"سورة الفاتحة هي أول سورة نزلت كاملة في القرآن الكريم.","e":"","h":"u8hbib2po31cflpltby4q"},{"id":"t14","l":5,"q":"الضالون في سورة الفاتحة هم الذين عرفوا الحق وتركوه عمداً وعناداً.","e":"هؤلاء هم المغضوب عليهم؛ أما الضالون فهم الذين عبدوا الله بجهل.","h":"v2eynne5r424f2vqpy0z6"},{"id":"t15","l":5,"q":"قراءة الفاتحة ركن من أركان الصلاة لا تصح إلا بها.","e":"","h":"1tyaljp9ppe1kv7yf7usqg"},{"id":"t16","l":6,"q":"خلق الله السماوات والأرض في ثمانية أيام.","e":"في ستة أيام.","h":"myywnw01mn19lkcg144dl"},{"id":"t17","l":6,"q":"الشفاعة يوم القيامة تكون مفتوحة للجميع دون إذن.","e":"إلا من بعد إذنه.","h":"1jhhn3cb5ptcjhpupxe2n"},{"id":"t18","l":6,"q":"الركون إلى الدنيا والغفلة عن آيات الله سبب لدخول النار.","e":"","h":"3n0rnx6chlr08w6dzw1s"},{"id":"t19","l":7,"q":"تُبيّن سورة يونس أن الشركاء المزعومين سيدافعون عن المشركين يوم القيامة.","e":"سيتبرؤون منهم ويقولون: ما كنتم إيانا تعبدون.","h":"2at3inlbwfj2epx4br707a"},{"id":"t20","l":7,"q":"الله يضاعف الحسنات ويجازي السيئة بمثلها عدلاً منه.","e":"","h":"1bep75y2dcf29vtkdnocs5"},{"id":"t21","l":7,"q":"تثبت آيات سورة يونس أن المشركين كانوا ينكرون وجود الله تماماً.","e":"كانوا يقرّون بأنه الخالق الرازق (توحيد الربوبية).","h":"ntpr97ig2aywtipw6mcq"},{"id":"t22","l":8,"q":"الخوف والحزن منفيان عن أولياء الله في الدنيا والآخرة.","e":"بمعنى الأمن النفسي وعاقبة الأمر.","h":"se900vj1lp8q17j733r6"},{"id":"t23","l":8,"q":"يجوز الحزن الشديد الذي يؤدي لليأس بسبب قول المكذبين.","e":"نهى الله نبيه عن الحزن (ولا يحزنك).","h":"2bdh5to6ao2lla9erbzav"},{"id":"t24","l":8,"q":"الحجة العلمية والدليل سماه الله في الآيات \"سلطاناً\".","e":"","h":"10oojxly787yaw70zbwew"},{"id":"t25","l":9,"q":"قاد فرعون قومه إلى النجاة في الدنيا والآخرة.","e":"بل يقدم قومه يوم القيامة فيوردهم النار.","h":"8xjs6p1sbw25gkn59pttn"},{"id":"t26","l":9,"q":"دفعت الأصنام العذاب عن عابديها لما نزل بهم.","e":"ما أغنت عنهم آلهتهم من شيء لما جاء أمر الله.","h":"zorp9zyl9ggk4z3hv0al"},{"id":"t27","l":9,"q":"يوم القيامة لا تتكلم فيه نفس إلا بإذن الرحمن.","e":"","h":"nq7ct0ailc1vcs5u0ncmb"},{"id":"t28","l":10,"q":"الاستقامة تعني الثبات على الدين وموافقة الأمر الشرعي دون غلو.","e":"","h":"1yg84uzkejr2nwo69e1gl"},{"id":"t29","l":10,"q":"يجوز للمسلم أن يميل بقلبه للظالمين ويرضى بفعالهم.","e":"","h":"76vhikfb2n28dcv6sijml"},{"id":"t30","l":10,"q":"الصلاة تعتبر من أكبر الحسنات الماحية للخطايا.","e":"","h":"1g4xna1h1z42cph4558xzg"},{"id":"t31","l":11,"q":"خرج يوسف عليه السلام من السجن فور طلب الملك له قبل أن تظهر براءته.","e":"أبى الخروج حتى تثبت براءته وتظهر عفته.","h":"29biuebxhh41fxv9o1yd1o"},{"id":"t32","l":11,"q":"يجوز طلب الولاية (المنصب) لمن علم من نفسه القدرة والأمانة.","e":"","h":"1ei829edm7n290c85ie7me"},{"id":"t33","l":11,"q":"النفس البشرية أمارة بالسوء إلا ما رحم الله وعصم.","e":"","h":"gd336j244w1yjkns45hhr"},{"id":"t34","l":12,"q":"توحيد الربوبية يكفي لدخول الجنة دون توحيد الألوهية.","e":"","h":"180kojj6fvd1d1c0pnpuei"},{"id":"t35","l":12,"q":"القرآن الكريم مصدق لما بين يديه من الكتب السماوية ومهيمن عليها.","e":"","h":"r6pyfzs73a1y0jypnypdg"},{"id":"t36","l":12,"q":"الأمن من مكر الله صفة مذمومة حذّرت منها آيات سورة يوسف.","e":"","h":"qmsxeinlxnvg38djbote"},{"id":"t37","l":13,"q":"الله يعلم ما تغيض الأرحام وما تزداد.","e":"","h":"qjd5y4qpcp1aqp87915wt"},{"id":"t38","l":13,"q":"دعاء غير الله كمن يبسط كفيه إلى الماء ليبلغ فاه فلا يبلغه.","e":"","h":"6qa67rj5q4pj8zcgekhc"},{"id":"t39","l":13,"q":"الكافر لا يسجد لله مطلقاً لا طوعاً ولا كرهاً.","e":"يسجد كرهاً (خضوعاً للقوانين الكونية).","h":"1erxe3j24c9rvwpz7srqi"},{"id":"t40","l":14,"q":"العمى الحقيقي المذكور في سورة الرعد هو عمى البصر.","e":"هو عمى البصيرة.","h":"2dtbzh67o4rarqf5qu8p7"},{"id":"t41","l":14,"q":"صلة الرحم والوفاء بالعهد من صفات أولي الألباب.","e":"","h":"1ckruci3an4y88qh4qyqj"},{"id":"t42","l":14,"q":"بسط الرزق وتضييقه خاضع لمشيئة الله وحكمته.","e":"","h":"2eb3lfc3n1mj95903yse9"},{"id":"t43","l":15,"q":"الكلمة الخبيثة (الكفر) لها أصل ثابت في الأرض كالجبال.","e":"","h":"bcznp0n1rxejvruybvd8"},{"id":"t44","l":15,"q":"تثبيت الله للمؤمنين يكون في الدنيا فقط دون الآخرة.","e":"","h":"1ryc6d8cqrq21zv20xn3ij"},{"id":"t45","l":15,"q":"كفر النعم وجحودها سبب لزوالها وحلول العذاب.","e":"","h":"3d3gqzilr812lyaw8pkmc"},{"id":"t46","l":16,"q":"تأخير الله لعذاب الظالمين دليل على غفلته عنهم.","e":"","h":"o26d3co1wf28yga19qorf"},{"id":"t47","l":16,"q":"الكفار أقسموا في الدنيا أنهم لن يزولوا ولن يبعثوا.","e":"","h":"1v8cyz7iw8e14zb30zi5cu"},{"id":"t48","l":16,"q":"الغاية من إنزال القرآن هي البلاغ والإنذار والتذكير.","e":"","h":"265no0oowj91itmr6addsb"},{"id":"t49","l":17,"q":"كان سجود الملائكة لآدم سجود عبادة.","e":"","h":"1wg6l8o0hdb2frq065uuhy"},{"id":"t50","l":17,"q":"نزع الله الغل والحقد من صدور أهل الجنة.","e":"","h":"12cpifd00jq2jsbuk27l8"},{"id":"t51","l":17,"q":"يمس أهل الجنة فيها التعب والنصب من كثرة النعيم.","e":"","h":"2fakdeushwp18do7r05wzv"},{"id":"t52","l":18,"q":"الصفح الجميل هو العفو مع العتاب واللوم.","e":"هو العفو والإعراض دون عتاب ولا أذى.","h":"2esyp7jiriq52f1nbjicx"},{"id":"t53","l":18,"q":"التسبيح والسجود من أعظم علاجات ضيق الصدر.","e":"","h":"rj9pq7exuo188gp3gdy5n"},{"id":"t54","l":18,"q":"تسقط العبادة عن الإنسان إذا وصل إلى درجة اليقين والمعرفة.","e":"العبادة مستمرة حتى يأتي اليقين وهو الموت.","h":"179ynuodvn0149jd40d5ga"},{"id":"t55","l":19,"q":"النجوم جعلها الله زينة ورجوماً وعلامات يهتدى بها.","e":"","h":"1quzrv1ei011c8bc1svirm"},{"id":"t56","l":19,"q":"يجوز المساواة بين الخالق (الله) والمخلوق (الأصنام) في العبادة.","e":"","h":"2c7f5x02g6k2bnehluo8sm"},{"id":"t57","l":19,"q":"الماء النازل من السماء سبب لحياة الأرض وإنبات الزرع.","e":"","h":"s8qfupi0vu2fodteltwcg"},{"id":"t58","l":20,"q":"الشكر يحفظ النعم الموجودة ويجلب النعم المفقودة.","e":"","h":"bpsv4d6z4311ojejj8tmz"},{"id":"t59","l":20,"q":"أكل المضطر للمحرم (بقدر الحاجة ودون تعدٍ) جائز.","e":"","h":"7yqp28tnoa1hujqhxad68"},{"id":"t60","l":20,"q":"التحريم والتحليل حق للبشر حسب أهوائهم.","e":"","h":"xsug57ux9h2bu3pmf6o4v"},{"id":"t61","l":21,"q":"يجوز للمظلوم أن يعاقب الظالم بأكثر مما فعل به.","e":"بمثل ما عوقب به.","h":"26q0itk9c4a2dt7z64dbqx"},{"id":"t62","l":21,"q":"الصبر على الأذى أفضل من الانتقام والقصاص.","e":"","h":"epb9nrtuu1o4pldg5g8u"},{"id":"t63","l":21,"q":"كان إبراهيم عليه السلام يهودياً أو نصرانياً.","e":"كان حنيفاً مسلماً.","h":"i9ega9x85ejseaivw2aa"},{"id":"t64","l":22,"q":"قرن الله بر الوالدين بتوحيده لعظم حقهما.","e":"","h":"1wh6i21vdq4f82m4wyl7i"},{"id":"t65","l":22,"q":"التبذير هو إنفاق المال في المعاصي أو في غير حقّه.","e":"والمبذرون إخوان الشياطين.","h":"147flhkr8yz11fl0ecjs9c"},{"id":"t66","l":22,"q":"البسط في الرزق والتضييق خاضع لحكمة الله وعلمه بعباده.","e":"","h":"1i6air759klewwkb2dkul"},{"id":"t67","l":23,"q":"نهى الله عن مقدمات الزنا كما نهى عن فعله نفسه، سداً للذريعة.","e":"قال تعالى: {وَلَا تَقْرَبُوا الزِّنَا}.","h":"1p3g911ecu411kgbmor407"},{"id":"t68","l":23,"q":"يجوز لولي المقتول أن يقتل غير القاتل من قبيلته انتقاماً.","e":"","h":"t0vbwly5gmvhtvqxknl5"},{"id":"t69","l":23,"q":"السمع والبصر والفؤاد جوارح مسؤولة يسأل عنها العبد يوم القيامة.","e":"","h":"201oaoskrpupm7wxitnop"},{"id":"t70","l":24,"q":"صلاة الفجر تشهدها ملائكة الليل وملائكة النهار.","e":"","h":"i1dbhb4cfh2779p6dl3op"},{"id":"t71","l":24,"q":"القرآن شفاء للأبدان والقلوب للمؤمنين فقط.","e":"","h":"pu1jrjo93ww5p1ninaal"},{"id":"t72","l":24,"q":"أوتي البشر كل العلم عن الروح وأسرارها.","e":"","h":"1jz6bue2rwmsvz4spdpgz"},{"id":"t73","l":25,"q":"يجوز دعاء الله بأي اسم من أسمائه الحسنى الثابتة.","e":"","h":"1ghza9jxapm4se2yup3a0"},{"id":"t74","l":25,"q":"الله يحتاج إلى ولي ينصره من الذل والضعف.","e":"","h":"27nyyrmb9d2ne8lgl9rcw"},{"id":"t75","l":25,"q":"سجود التلاوة مستحب عند قراءة آيات السجود تأثراً بالقرآن.","e":"","h":"si43k7trns1m3g8pqx3o1"}]};
+
+/* ===================== الأسئلة والتصحيح ===================== */
+const ITEMS = {};
+BANK.m.forEach(x => { x.t = 'm'; ITEMS[x.id] = x; });
+BANK.t.forEach(x => { x.t = 't'; ITEMS[x.id] = x; });
+
+function H(str, seed) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+const mix = s => { s = CFG.SECRET + '|' + s; return H(s, 1).toString(36) + H(s, 2).toString(36); };
+const pinHash = (id, pin) => mix('PIN|' + id + '|' + pin);
+const _cc = {};
+function correctOf(id) {
+  if (id in _cc) return _cc[id];
+  const it = ITEMS[id]; let r = null;
+  if (it.t === 'm') {
+    r = -1;
+    for (let i = 0; i < it.o.length; i++) if (mix(id + '|' + it.o[i]) === it.h) { r = i; break; }
+  } else {
+    r = mix(id + '|T') === it.h ? true : (mix(id + '|F') === it.h ? false : null);
+  }
+  return (_cc[id] = r);
+}
+const hasSel = a => a.sel !== null && a.sel !== undefined;
+function isRight(a) {
+  if (!ITEMS[a.id] || !hasSel(a)) return false;
+  return a.sel === correctOf(a.id);
+}
+function scoreAttempt(att) {
+  let m = 0, t = 0;
+  att.items.forEach(a => { if (isRight(a)) { if (ITEMS[a.id].t === 'm') m++; else t++; } });
+  const max = att.items.length;
+  return { m, t, total: m + t, max, pct: max ? (m + t) / max * 100 : 0 };
+}
+function studentStats(s) {
+  const sc = s.attempts.map(scoreAttempt);
+  const n = sc.length;
+  const avgPct = n ? sc.reduce((x, y) => x + y.pct, 0) / n : 0;
+  const avgTotal = n ? sc.reduce((x, y) => x + y.total, 0) / n : 0;
+  return { sc, n, avgPct, avgTotal };
+}
+/* الترتيب من ملخص مختصر {id: {grade, avg, n}} */
+function rankFrom(sum) {
+  const out = {}, byGrade = {};
+  Object.keys(sum || {}).forEach(id => {
+    const r = sum[id]; if (!r || !r.n) return;
+    (byGrade[r.grade] = byGrade[r.grade] || []).push({ id, avg: Math.round(r.avg * 100) / 100 });
+  });
+  Object.keys(byGrade).forEach(g => {
+    const arr = byGrade[g];
+    arr.forEach(x => { out[x.id] = { rank: 1 + arr.filter(y => y.avg > x.avg).length, of: arr.length, avg: x.avg, grade: g }; });
+  });
+  return out;
+}
+const summaryOf = s => { const st = studentStats(s); return st.n ? { grade: s.grade, avg: Math.round(st.avgPct * 100) / 100, n: st.n } : null; };
+
+/* ===================== الاختيار العشوائي بدون تكرار ===================== */
+function rnd(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function pickFrom(pool, n, seen) {
+  const seenSet = new Set(seen);
+  let chosen = shuffle(pool.filter(x => !seenSet.has(x.id))).slice(0, n);
+  if (chosen.length < n) { // نفدت الأسئلة الجديدة: نعيد الأقدم ظهوراً
+    const old = pool.filter(x => seenSet.has(x.id)).sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id));
+    chosen = chosen.concat(shuffle(old.slice(0, n - chosen.length)));
+  }
+  return chosen;
+}
+function buildItems(s) {
+  s.seen = s.seen || [];
+  const m = pickFrom(BANK.m, CFG.MCQ_N, s.seen), t = pickFrom(BANK.t, CFG.TF_N, s.seen);
+  s.seen = s.seen.filter(id => !m.concat(t).some(x => x.id === id)).concat(m.concat(t).map(x => x.id));
+  return shuffle(m).map(q => ({ id: q.id, order: shuffle(q.o.map((_, i) => i)), sel: null }))
+    .concat(shuffle(t).map(q => ({ id: q.id, sel: null })));
+}
+
+/* ===================== قاعدة البيانات (Firebase) ===================== */
+firebase.initializeApp(FIREBASE);
+const FB = firebase.database();
+const R = p => FB.ref(CFG.ROOT + (p ? '/' + p : ''));
+let _off = 0;
+FB.ref('.info/serverTimeOffset').on('value', s => { _off = s.val() || 0; });
+const now = () => Date.now() + _off; // وقت الخادم
+const arr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : []);
+function normItems(items) { return arr(items).filter(Boolean).map(a => { a.sel = hasSel(a) ? a.sel : null; if (a.order) a.order = arr(a.order); return a; }); }
+/* تهيئة سجل الطالب لأن Firebase يحذف القيم الفارغة */
+function normStudent(s) {
+  if (!s) return null;
+  s.attempts = arr(s.attempts).filter(Boolean).map(a => { a.items = normItems(a.items); return a; });
+  s.seen = arr(s.seen).filter(Boolean);
+  s.extra = s.extra || 0;
+  s.draft = s.draft ? Object.assign(s.draft, { items: normItems(s.draft.items) }) : null;
+  return s;
+}
+/* تحويل للتخزين: null يحذف الحقل في Firebase وهذا مقبول */
+const plain = o => JSON.parse(JSON.stringify(o));
+async function getStudent(id) { return normStudent((await R('students/' + id).once('value')).val()); }
+async function saveStudent(s) {
+  const sum = summaryOf(s);
+  const up = {};
+  up['students/' + s.id] = plain(s);
+  up['rank/' + s.id] = sum;
+  await R().update(up);
+}
+async function waitTime() { try { await FB.ref('.info/serverTimeOffset').once('value'); } catch (e) {} }
+
+/* ===================== أدوات مساعدة ===================== */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const r1 = x => Math.round(x * 10) / 10;
+const dLoc = 'ar-SA-u-nu-latn-ca-gregory', hLoc = 'ar-SA-u-nu-latn-ca-islamic-umalqura';
+const fmtDate = ts => new Date(ts).toLocaleDateString(dLoc, { year: 'numeric', month: 'long', day: 'numeric' });
+const fmtHijri = ts => new Date(ts).toLocaleDateString(hLoc, { year: 'numeric', month: 'long', day: 'numeric' });
+const fmtTime = ts => new Date(ts).toLocaleTimeString(dLoc, { hour: '2-digit', minute: '2-digit' });
+const fmtDT = ts => fmtDate(ts) + ' - ' + fmtTime(ts);
+function fmtDur(ms) {
+  const m = Math.ceil(ms / 60000), h = Math.floor(m / 60), mm = m % 60;
+  return (h ? h + ' ساعة ' : '') + (mm ? mm + ' دقيقة' : (h ? '' : 'أقل من دقيقة'));
+}
+const countWord = n => n === 1 ? 'اختبار واحد' : n === 2 ? 'اختبارين' : n === 3 ? 'ثلاثة اختبارات' : n + ' اختبارات';
+function optText(a, it) { // نص إجابة الطالب
+  if (!hasSel(a)) return 'لم تُجب';
+  return it.t === 'm' ? it.o[a.sel] : (a.sel ? 'صح' : 'خطأ');
+}
+function rightText(it) { const c = correctOf(it.id); return it.t === 'm' ? it.o[c] : (c ? 'صح' : 'خطأ'); }
+function allowedAttempts(s) { return CFG.ATTEMPTS + (s.extra || 0); }
+function nextStatus(s, t) {
+  if (s.draft) return { ok: false, reason: 'draft' };
+  if (s.attempts.length >= allowedAttempts(s)) return { ok: false, reason: 'max' };
+  if (s.attempts.length && !s.waitCleared) {
+    const ms = s.attempts[s.attempts.length - 1].submit + CFG.GAP_HOURS * 3600000 - t;
+    if (ms > 0) return { ok: false, reason: 'wait', ms };
+  }
+  return { ok: true };
+}
+function renumber(s) { s.attempts.forEach((a, i) => { a.n = i + 1; }); }
+function settleDraft(s) { // الصفحة أُغلقت أثناء الاختبار: تُسلَّم المحاولة تلقائياً
+  if (!s.draft) return false;
+  const d = s.draft;
+  try { // دمج نسخة الجهاز إن كانت أحدث (انقطاع الاتصال)
+    const loc = JSON.parse(localStorage.getItem('tq1448_draft_' + s.id) || 'null');
+    if (loc && loc.tok === d.tok && (loc.last || 0) >= (d.last || 0)) { d.items = normItems(loc.items); d.last = loc.last; d.fast = loc.fast; }
+  } catch (e) {}
+  s.attempts.push({ n: s.attempts.length + 1, start: d.start, submit: d.last || d.start, auto: true, fast: d.fast || 0, items: d.items });
+  s.draft = null;
+  try { localStorage.removeItem('tq1448_draft_' + s.id); } catch (e) {}
+  return true;
+}
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+}
+/* شريط حالة الاتصال */
+(function () {
+  const bar = document.createElement('div'); bar.className = 'net'; bar.textContent = 'غير متصل بالإنترنت — تُحفظ إجاباتك وتُرسل عند عودة الاتصال';
+  let first = true;
+  FB.ref('.info/connected').on('value', s => {
+    if (s.val()) { bar.remove(); first = false; }
+    else if (!first) document.body.appendChild(bar);
+    else setTimeout(() => { if (!bar.isConnected && first) { first = false; document.body.appendChild(bar); } }, 6000);
+  });
+})();
+function printHtml(title, inner, landscape) {
+  const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.appendChild(fr);
+  fr.srcdoc = `<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(title)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+  <style>@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:12mm}body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#1D2733;font-size:11pt;margin:0}
+  .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1B2F4B;padding-bottom:6px;margin-bottom:10px}
+  .hd h1{font-size:16pt;margin:0;color:#1B2F4B}.hd div{font-size:9.5pt;color:#5E6B7C;text-align:left}
+  table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:6px 0 12px}th,td{border:1px solid #C9D4E2;padding:4px 6px;text-align:right;vertical-align:top}
+  th{background:#E8F0FA;color:#1B2F4B}tr{page-break-inside:avoid}h2{font-size:12.5pt;color:#1B2F4B;margin:12px 0 4px}
+  .ok{color:#2E8B57}.bad{color:#C0392B}.box{display:inline-block;border:1px solid #C9D4E2;border-radius:6px;padding:4px 10px;margin:2px;background:#F5F8FC}
+  .ltr{direction:ltr;unicode-bidi:embed}</style></head><body>
+  <div class="hd"><div style="text-align:right"><h1>${esc(title)}</h1>${esc(CFG.SCHOOL)} — ${esc(CFG.COURSE)}</div><div>معلم المادة: ${esc(CFG.TEACHER)}<br>${fmtDate(now())}</div></div>${inner}</body></html>`;
+  fr.onload = () => { setTimeout(() => { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 4000); }, 700); };
+}
+
+/* ===================== لوحة الإدارة ===================== */
+let STU = {};          // كل الطلاب
+let MSG = {};          // messages/{sid}/{mid}
+let DEL = {};          // سجل المحذوفات
+let loaded = { s: false, m: false, d: false };
+let tab = 'results';
+let F = { grade: '', section: '', q: '' };
+let SORT = { k: 'avg', d: -1 };
+let ERR = { type: '', min: 1, all: false };
+let openDetail = null, openThread = null; // النوافذ المفتوحة
+let pending = false;
+const app = document.getElementById('app');
+const whoEl = document.getElementById('who');
+const fail = e => { console.error(e); toast('تعذّر الحفظ. تحقق من الاتصال وقواعد Firebase.'); };
+
+/* ---------- الدخول ---------- */
+function login() {
+  whoEl.innerHTML = '';
+  app.innerHTML = `<div class="card" style="max-width:420px;margin:40px auto"><h2>دخول المعلم</h2>
+    <form id="f"><label>كلمة المرور</label><input type="password" id="pw" autofocus>
+    <div style="margin-top:16px"><button class="btn" type="submit">دخول</button></div></form></div>`;
+  document.getElementById('f').onsubmit = e => {
+    e.preventDefault();
+    if (document.getElementById('pw').value === CFG.ADMIN_PASSWORD) { sessionStorage.setItem('tq1448_admin', '1'); start(); }
+    else toast('كلمة المرور غير صحيحة');
+  };
+}
+
+/* ---------- الاتصال المباشر بالبيانات ---------- */
+let started = false;
+function start() {
+  if (started) return render();
+  started = true;
+  R('students').on('value', s => { const v = s.val() || {}; STU = {}; Object.keys(v).forEach(k => { STU[k] = normStudent(v[k]); }); loaded.s = true; refresh(); }, fail);
+  R('messages').on('value', s => { MSG = s.val() || {}; loaded.m = true; refresh(); }, fail);
+  R('deleted').on('value', s => { DEL = s.val() || {}; loaded.d = true; refresh(); }, fail);
+  render();
+}
+function refresh() {
+  const a = document.activeElement;
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.type !== 'file') { pending = true; return; }
+  render();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pending) { const a = document.activeElement; if (!a || (a.tagName !== 'INPUT' && a.tagName !== 'TEXTAREA')) { pending = false; render(); } } }, 50));
+
+/* ---------- بيانات مجمّعة ---------- */
+function allRows() {
+  const sum = {}; Object.values(STU).forEach(s => { sum[s.id] = summaryOf(s); });
+  const rk = rankFrom(sum);
+  return Object.values(STU).map(s => ({ s, st: studentStats(s), rk: rk[s.id] || null, flag: s.attempts.some(a => (a.fast || 0) >= 15) }));
+}
+function filtered(rows) {
+  const q = F.q.trim();
+  return rows.filter(r => (!F.grade || r.s.grade === F.grade) && (!F.section || r.s.section === F.section) &&
+    (!q || (r.s.name || '').includes(q) || r.s.id.includes(q)));
+}
+const filterLabel = () => [F.grade || 'كل الصفوف', F.section ? 'شعبة ' + F.section : 'كل الشعب', F.q ? 'بحث: ' + F.q : ''].filter(Boolean).join(' — ');
+function filtersHtml() {
+  return `<div class="card no-print"><div class="grid g4">
+    <div><label>الصف</label><select id="fg"><option value="">الكل</option>${GRADES.map(g => `<option ${F.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
+    <div><label>الشعبة</label><select id="fs"><option value="">الكل</option>${Array.from({ length: 12 }, (_, i) => `<option ${F.section === String(i + 1) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div>
+    <div style="grid-column:span 2"><label>بحث بالاسم أو الهوية</label><input id="fq" value="${esc(F.q)}" placeholder="ابحث..."></div>
+  </div></div>`;
+}
+function bindFilters() {
+  const g = document.getElementById('fg'), s = document.getElementById('fs'), q = document.getElementById('fq');
+  g.onchange = () => { F.grade = g.value; render(); };
+  s.onchange = () => { F.section = s.value; render(); };
+  q.oninput = () => { F.q = q.value; const pos = q.selectionStart; render(); const n = document.getElementById('fq'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+const threadsList = () => { const out = []; Object.keys(MSG).forEach(sid => Object.keys(MSG[sid] || {}).forEach(k => out.push({ sid, k, th: MSG[sid][k] }))); return out; };
+const postsOf = th => Object.values(th.posts || {}).sort((a, b) => a.ts - b.ts);
+const newForT = th => postsOf(th).filter(p => p.f === 's' && p.ts > (th.tSeen || 0)).length;
+
+/* ---------- الهيكل العام ---------- */
+function render() {
+  if (!sessionStorage.getItem('tq1448_admin')) return login();
+  if (!started) return start();
+  const rows = allRows();
+  const unread = threadsList().filter(x => newForT(x.th)).length;
+  const nDel = Object.keys(DEL).length;
+  whoEl.innerHTML = `<button id="out">خروج</button>`;
+  document.getElementById('out').onclick = () => { sessionStorage.removeItem('tq1448_admin'); location.reload(); };
+  const tabs = [['results', 'النتائج'], ['errors', 'الأخطاء الشائعة'], ['stats', 'الإحصائيات'], ['msgs', 'الرسائل' + (unread ? ' (' + unread + ')' : '')], ['del', 'سجل المحذوفات' + (nDel ? ' (' + nDel + ')' : '')], ['tools', 'الأدوات']];
+  const y = window.scrollY;
+  app.innerHTML = `<div class="tabs no-print">${tabs.map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div><div id="body"></div>`;
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); window.scrollTo(0, 0); });
+  const body = document.getElementById('body');
+  if (!loaded.s || !loaded.m) body.innerHTML = '<div class="card mute">جارٍ تحميل البيانات من قاعدة البيانات...</div>';
+  else if (tab === 'results') results(body, rows);
+  else if (tab === 'errors') errors(body, rows);
+  else if (tab === 'stats') stats(body, rows);
+  else if (tab === 'msgs') msgs(body);
+  else if (tab === 'del') delLog(body);
+  else tools(body, rows);
+  window.scrollTo(0, y);
+  if (openDetail) detail(openDetail, true);
+  if (openThread) thread(openThread.sid, openThread.k, true);
+}
+
+/* ---------- النتائج ---------- */
+const COLS = [
+  { k: 'rank', h: 'الترتيب', v: r => r.rk ? r.rk.rank : 9999, show: r => r.rk ? r.rk.rank : '—' },
+  { k: 'name', h: 'الاسم', v: r => r.s.name, show: r => esc(r.s.name) },
+  { k: 'id', h: 'الهوية', v: r => r.s.id, show: r => '<span class="ltr">' + esc(r.s.id) + '</span>' },
+  { k: 'grade', h: 'الصف', v: r => GRADES.indexOf(r.s.grade), show: r => esc(r.s.grade) },
+  { k: 'section', h: 'الشعبة', v: r => +r.s.section, show: r => r.s.section },
+  { k: 'a1', h: 'م1', v: r => r.st.sc[0] ? r.st.sc[0].total : -1, show: r => r.st.sc[0] ? r.st.sc[0].total : '—' },
+  { k: 'a2', h: 'م2', v: r => r.st.sc[1] ? r.st.sc[1].total : -1, show: r => r.st.sc[1] ? r.st.sc[1].total : '—' },
+  { k: 'a3', h: 'م3', v: r => r.st.sc[2] ? r.st.sc[2].total : -1, show: r => r.st.sc[2] ? r.st.sc[2].total : '—' },
+  { k: 'avg', h: 'المتوسط %', v: r => r.st.n ? r.st.avgPct : -1, show: r => r.st.n ? '<b>' + r1(r.st.avgPct) + '%</b>' : '—' },
+  { k: 'n', h: 'المحاولات', v: r => r.st.n, show: r => r.st.n + (r.s.extra ? ` <span class="tag" title="محاولات إضافية">+${r.s.extra}</span>` : '') + (r.s.draft ? ' <span class="tag warn">جارية</span>' : '') + (r.flag ? ' <span class="tag bad" title="إجابات سريعة جداً">⚠</span>' : '') }
+];
+function sortedList(rows) {
+  const list = filtered(rows).slice();
+  const c = COLS.find(x => x.k === SORT.k) || COLS[8];
+  list.sort((a, b) => { const x = c.v(a), y = c.v(b); return (x > y ? 1 : x < y ? -1 : 0) * SORT.d; });
+  return list;
+}
+function results(body, rows) {
+  const list = sortedList(rows);
+  body.innerHTML = filtersHtml() + `
+  <div class="row no-print" style="margin-bottom:10px;justify-content:space-between"><span class="mute">عدد الطلاب: ${list.length}</span>
+    <div class="row"><button class="btn sm" id="xl">⬇ تصدير Excel</button><button class="btn sm navy" id="pdf">📄 تقرير PDF</button></div></div>
+  <div class="tw"><table><thead><tr>${COLS.map(x => `<th data-k="${x.k}">${x.h}${SORT.k === x.k ? (SORT.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}<th class="no-print"></th></tr></thead>
+  <tbody>${list.length ? list.map(r => `<tr>${COLS.map(x => `<td>${x.show(r)}</td>`).join('')}<td class="no-print"><button class="btn sm ghost" data-s="${r.s.id}">تفاصيل</button></td></tr>`).join('') : `<tr><td colspan="11" style="text-align:center;padding:24px" class="mute">لا يوجد طلاب مسجلون بعد.</td></tr>`}</tbody></table></div>`;
+  bindFilters();
+  body.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { SORT = SORT.k === th.dataset.k ? { k: SORT.k, d: -SORT.d } : { k: th.dataset.k, d: th.dataset.k === 'name' || th.dataset.k === 'id' ? 1 : -1 }; render(); });
+  body.querySelectorAll('[data-s]').forEach(b => b.onclick = () => detail(b.dataset.s));
+  document.getElementById('xl').onclick = () => exportExcel(rows);
+  document.getElementById('pdf').onclick = () => pdfResults(list);
+}
+
+/* ---------- تفاصيل الطالب ---------- */
+function detail(id, keep) {
+  const s = STU[id];
+  let ov = document.getElementById('ovd');
+  if (!s) { if (ov) ov.remove(); openDetail = null; return; }
+  openDetail = id;
+  const st = studentStats(s), rk = allRows().find(r => r.s.id === id).rk;
+  const sy = ov ? ov.scrollTop : 0;
+  const openSet = ov ? [...ov.querySelectorAll('details[open]')].map(d => d.dataset.i) : [];
+  if (!ov) { ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ovd'; document.body.appendChild(ov); }
+  ov.innerHTML = `<div class="box">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(s.name)}</h2><button class="btn sm ghost" id="x">إغلاق ✕</button></div>
+    <p class="mute">الهوية <span class="ltr">${esc(s.id)}</span> | ${esc(s.grade)} - شعبة ${esc(s.section)} | المتوسط ${st.n ? r1(st.avgPct) + '%' : '—'}${rk ? ` | الترتيب ${rk.rank} من ${rk.of}` : ''} | المسموح ${allowedAttempts(s)} محاولات${s.lockUntil > now() ? ' | <span class="tag warn">مقفل مؤقتاً</span>' : ''}${s.pin ? '' : ' | <span class="tag warn">الرمز مُصفَّر</span>'}</p>
+    <div class="row" style="margin:10px 0">
+      <button class="btn sm" id="ex">➕ محاولة إضافية</button>
+      <button class="btn sm ghost" id="pn">🔑 تصفير الرمز السري</button>
+      <button class="btn sm navy" id="rp">📄 تقرير PDF</button>
+      ${s.draft ? '<button class="btn sm ghost" id="sd">⏹ تسليم المحاولة الجارية</button>' : ''}
+      <button class="btn sm bad" id="rs">↺ إعادة تعيين كاملة</button>
+      <button class="btn sm bad" id="dl">🗑 حذف الطالب</button></div>
+    ${s.attempts.length ? s.attempts.map((a, i) => {
+      const sc = st.sc[i];
+      const wrong = a.items.filter(x => !isRight(x) && ITEMS[x.id]);
+      return `<div class="rv"><div class="row" style="justify-content:space-between"><b>المحاولة ${a.n}</b>
+        <span class="row"><span class="tag ${sc.pct >= CFG.PASS_PCT ? 'ok' : 'bad'}"><span class="ltr">${sc.total}/${sc.max}</span> — ${r1(sc.pct)}%</span>
+        ${a.auto ? '<span class="tag warn">سُلّمت تلقائياً</span>' : ''}${(a.fast || 0) >= 15 ? '<span class="tag bad">⚠ إجابات سريعة جداً (' + a.fast + ')</span>' : ''}
+        <button class="btn sm bad" data-da="${i}">حذف هذه المحاولة</button></span></div>
+        <div class="mute">البدء: ${fmtDT(a.start)} | التسليم: ${fmtDT(a.submit)} | المدة: ${fmtDur(Math.max(60000, a.submit - a.start))}</div>
+        <details data-i="${i}" ${openSet.includes(String(i)) ? 'open' : ''} style="margin-top:6px"><summary style="cursor:pointer;color:var(--blue);font-weight:600">الأخطاء (${wrong.length})</summary>
+        ${wrong.map(x => { const it = ITEMS[x.id]; return `<div style="padding:8px 0;border-top:1px solid #EDF1F6"><div><b>${esc(it.q)}</b></div><span class="ans r">إجابته: ${esc(optText(x, it))}</span> <span class="ans g">الصحيحة: ${esc(rightText(it))}</span></div>`; }).join('') || '<p class="mute">لا أخطاء 🎉</p>'}
+        </details></div>`;
+    }).join('') : '<p class="mute">لم يؤدِّ الطالب أي محاولة.</p>'}
+  </div>`;
+  ov.scrollTop = keep ? sy : 0;
+  const close = () => { ov.remove(); openDetail = null; };
+  ov.querySelector('#x').onclick = close;
+  ov.onclick = e => { if (e.target === ov) close(); };
+  const fresh = () => normStudent(plain(STU[id]));
+  ov.querySelector('#ex').onclick = () => {
+    if (!confirm('سيُسمح للطالب بمحاولة إضافية فوراً دون انتظار فترة الـ ' + CFG.GAP_HOURS + ' ساعات. متابعة؟')) return;
+    const t = fresh(); t.extra = (t.extra || 0) + 1; t.waitCleared = true; saveStudent(t).then(() => toast('تم فتح محاولة إضافية'), fail);
+  };
+  ov.querySelector('#pn').onclick = () => {
+    if (!confirm('سيُصفَّر الرمز السري، ويختار الطالب رمزاً جديداً عند دخوله القادم. متابعة؟')) return;
+    R('students/' + id).update({ pin: null, fails: null, lockUntil: null }).then(() => toast('تم تصفير الرمز'), fail);
+  };
+  ov.querySelector('#rp').onclick = () => pdfStudent(id);
+  const sd = ov.querySelector('#sd');
+  if (sd) sd.onclick = () => {
+    if (!confirm('ستُسلَّم محاولة الطالب الجارية الآن بما أجاب عنه. متابعة؟')) return;
+    const t = fresh(); if (settleDraft(t)) saveStudent(t).then(() => toast('تم التسليم'), fail);
+  };
+  ov.querySelector('#rs').onclick = () => {
+    if (!confirm('ستُحذف كل محاولات الطالب وسجل أسئلته ومحاولاته الإضافية، ويبدأ من جديد (تبقى بياناته ورمزه). لا يمكن التراجع. متابعة؟')) return;
+    const t = fresh(); t.attempts = []; t.seen = []; t.extra = 0; t.draft = null; t.waitCleared = false;
+    saveStudent(t).then(() => toast('تمت إعادة التعيين'), fail);
+  };
+  ov.querySelector('#dl').onclick = () => {
+    if (!confirm('سيُحذف الطالب «' + s.name + '» نهائياً بكل نتائجه ورسائله. متابعة؟')) return;
+    const up = {}; up['students/' + id] = null; up['rank/' + id] = null; up['messages/' + id] = null;
+    R().update(up).then(() => { close(); toast('تم حذف الطالب'); }, fail);
+  };
+  ov.querySelectorAll('[data-da]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.da, t = fresh(), a = t.attempts[i];
+    const sc = scoreAttempt(a);
+    if (!confirm(`حذف المحاولة ${a.n} (${sc.total}/${sc.max})؟\nلن تدخل في المتوسط، وتُعاد ترقيم المحاولات، ويُسمح للطالب بمحاولة جديدة فوراً.\nتبقى أسئلتها مستهلكة فلا تتكرر عليه.`)) return;
+    t.attempts.splice(i, 1); renumber(t); t.waitCleared = true;
+    const key = R('deleted').push().key, up = {};
+    up['students/' + id] = plain(t); up['rank/' + id] = summaryOf(t);
+    up['deleted/' + key] = plain({ sid: id, name: t.name, grade: t.grade, section: t.section, at: now(), att: a });
+    R().update(up).then(() => toast('تم حذف المحاولة'), fail);
+  });
+}
+
+/* ---------- سجل المحذوفات ---------- */
+function delLog(body) {
+  const list = Object.entries(DEL).sort((a, b) => b[1].at - a[1].at);
+  body.innerHTML = `<div class="card"><h3>سجل المحاولات المحذوفة</h3><p class="mute">المحاولات التي حذفتها لا تدخل في المتوسط. يمكنك استعادة أي محاولة إن حُذفت بالخطأ.</p></div>` +
+    (list.length ? `<div class="tw"><table><thead><tr><th>الطالب</th><th>الصف</th><th>المحاولة</th><th>الدرجة</th><th>تاريخ الأداء</th><th>تاريخ الحذف</th><th></th></tr></thead><tbody>
+    ${list.map(([k, d]) => { const a = d.att; a.items = normItems(a.items); const sc = scoreAttempt(a); return `<tr><td>${esc(d.name)}</td><td>${esc(d.grade)} - ${esc(d.section)}</td><td>${a.n}</td><td><span class="ltr">${sc.total}/${sc.max}</span></td><td>${fmtDT(a.submit)}</td><td>${fmtDT(d.at)}</td>
+      <td><button class="btn sm ghost" data-rs="${k}">استعادة</button> <button class="btn sm bad" data-rm="${k}">حذف من السجل</button></td></tr>`; }).join('')}</tbody></table></div>`
+      : '<div class="card mute">لا توجد محاولات محذوفة.</div>');
+  body.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => {
+    const d = DEL[b.dataset.rs], s0 = STU[d.sid];
+    if (!s0) return toast('الطالب غير موجود.');
+    const t = normStudent(plain(s0)); const a = d.att; a.items = normItems(a.items);
+    if (!confirm('استعادة المحاولة إلى سجل الطالب ' + t.name + '؟')) return;
+    if (t.attempts.length >= allowedAttempts(t)) t.extra = (t.extra || 0) + 1; // لا تُنقص محاولاته المتبقية
+    t.attempts.push(a); t.attempts.sort((x, y) => x.start - y.start); renumber(t);
+    const up = {}; up['students/' + t.id] = plain(t); up['rank/' + t.id] = summaryOf(t); up['deleted/' + b.dataset.rs] = null;
+    R().update(up).then(() => toast('تمت الاستعادة'), fail);
+  });
+  body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { if (confirm('حذف السجل نهائياً؟')) R('deleted/' + b.dataset.rm).remove().catch(fail); });
+}
+
+/* ---------- الأخطاء الشائعة ---------- */
+function errAgg(list) {
+  const agg = {}, byLesson = {};
+  list.forEach(r => r.s.attempts.forEach(a => a.items.forEach(x => {
+    const it = ITEMS[x.id]; if (!it) return;
+    const g = agg[x.id] = agg[x.id] || { it, asked: 0, wrong: 0, none: 0, picks: {} };
+    const ok = isRight(x); g.asked++;
+    const L = byLesson[it.l] = byLesson[it.l] || { asked: 0, ok: 0 }; L.asked++; if (ok) L.ok++;
+    if (!ok) { g.wrong++; if (!hasSel(x)) g.none++; else { const k = optText(x, it); g.picks[k] = (g.picks[k] || 0) + 1; } }
+  })));
+  const arr = Object.values(agg).filter(g => g.asked >= ERR.min && (!ERR.type || g.it.t === ERR.type));
+  arr.sort((a, b) => (b.wrong / b.asked) - (a.wrong / a.asked) || b.wrong - a.wrong);
+  arr.forEach(g => { g.top = Object.entries(g.picks).sort((a, b) => b[1] - a[1])[0]; });
+  return { arr, byLesson };
+}
+function errors(body, rows) {
+  const { arr, byLesson } = errAgg(filtered(rows));
+  const shown = ERR.all ? arr : arr.slice(0, 20);
+  body.innerHTML = filtersHtml() + `
+  <div class="card"><div class="row">
+    <div><label>نوع السؤال</label><select id="et"><option value="">الكل</option><option value="m" ${ERR.type === 'm' ? 'selected' : ''}>اختيار من متعدد</option><option value="t" ${ERR.type === 't' ? 'selected' : ''}>صح/خطأ</option></select></div>
+    <div><label>أقل عدد مرات ظهور</label><input id="em" type="number" min="1" value="${ERR.min}" style="width:110px"></div>
+    <span class="mute" style="margin-top:22px">الأسئلة المرتبة من الأعلى خطأً إلى الأقل (${arr.length} سؤال)</span>
+    <span style="margin-top:22px;margin-inline-start:auto" class="row"><button class="btn sm" id="xl">⬇ Excel</button><button class="btn sm navy" id="pdf">📄 تقرير PDF</button></span></div></div>
+  ${arr.length ? `<div class="tw"><table><thead><tr><th>#</th><th>السؤال</th><th>الدرس</th><th>ظهر</th><th>أخطأ</th><th>نسبة الخطأ</th><th>الإجابة الصحيحة</th><th>أكثر إجابة خاطئة</th></tr></thead><tbody>
+  ${shown.map((g, i) => `<tr><td>${i + 1}</td><td class="wrap">${esc(g.it.q)}</td><td>${g.it.l}</td><td>${g.asked}</td><td>${g.wrong}</td><td><b style="color:${g.wrong / g.asked > .5 ? 'var(--bad)' : 'var(--navy)'}">${r1(g.wrong / g.asked * 100)}%</b></td><td class="wrap">${esc(rightText(g.it))}</td><td class="wrap">${g.top ? esc(g.top[0]) + ' (' + g.top[1] + ')' : (g.none ? 'بدون إجابة' : '—')}</td></tr>`).join('')}
+  </tbody></table></div>${arr.length > 20 ? `<button class="btn ghost sm" id="all" style="margin-top:10px">${ERR.all ? 'عرض أول 20 فقط' : 'عرض كل الأسئلة'}</button>` : ''}
+  <div class="card" style="margin-top:14px"><h3>نسبة الإتقان حسب الدرس</h3>
+  ${Object.keys(byLesson).map(Number).sort((a, b) => a - b).map(l => { const v = byLesson[l], p = v.ok / v.asked * 100; return `<div class="hb"><span class="l">الدرس ${l}</span><div class="t"><i style="width:${p}%;background:${p < 50 ? 'var(--bad)' : p < 75 ? 'var(--gold)' : 'var(--ok)'}"></i></div><span class="v">${r1(p)}%</span></div>`; }).join('')}</div>`
+      : '<div class="card mute">لا توجد بيانات كافية بعد.</div>'}`;
+  bindFilters();
+  document.getElementById('et').onchange = e => { ERR.type = e.target.value; render(); };
+  document.getElementById('em').onchange = e => { ERR.min = Math.max(1, +e.target.value || 1); e.target.blur(); render(); };
+  document.getElementById('xl').onclick = () => exportExcel(rows);
+  document.getElementById('pdf').onclick = () => pdfStats(rows);
+  const all = document.getElementById('all'); if (all) all.onclick = () => { ERR.all = !ERR.all; render(); };
+}
+
+/* ---------- الإحصائيات ---------- */
+function statData(rows) {
+  const list = filtered(rows).filter(r => r.st.n > 0);
+  const attempts = list.reduce((x, r) => x + r.st.n, 0);
+  const avgs = list.map(r => r.st.avgPct).sort((a, b) => a - b);
+  const mean = avgs.length ? avgs.reduce((x, y) => x + y, 0) / avgs.length : 0;
+  const med = avgs.length ? (avgs.length % 2 ? avgs[(avgs.length - 1) / 2] : (avgs[avgs.length / 2 - 1] + avgs[avgs.length / 2]) / 2) : 0;
+  const pass = list.filter(r => r.st.avgPct >= CFG.PASS_PCT).length;
+  const bins = [['0-49', 0, 50], ['50-59', 50, 60], ['60-69', 60, 70], ['70-79', 70, 80], ['80-89', 80, 90], ['90-100', 90, 101]];
+  const cnt = bins.map(b => list.filter(r => r.st.avgPct >= b[1] && r.st.avgPct < b[2]).length);
+  const nth = i => { const v = list.filter(r => r.st.sc[i]).map(r => r.st.sc[i].pct); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  const grp = {};
+  list.forEach(r => { const k = r.s.grade; (grp[k] = grp[k] || []).push(r.st.avgPct); });
+  const flagged = list.filter(r => r.flag).length, autos = list.reduce((x, r) => x + r.s.attempts.filter(a => a.auto).length, 0);
+  return { list, attempts, avgs, mean, med, pass, bins, cnt, nth, grp, flagged, autos };
+}
+function stats(body, rows) {
+  const D = statData(rows), { list } = D;
+  const mx = Math.max(1, ...D.cnt);
+  body.innerHTML = filtersHtml() + (list.length ? `
+  <div class="row no-print" style="justify-content:flex-end;margin-bottom:10px"><button class="btn sm navy" id="pdf">📄 تقرير الإحصائيات PDF</button></div>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="stat"><b>${list.length}</b><span>طالباً أدّى الاختبار</span></div>
+    <div class="stat"><b>${D.attempts}</b><span>مجموع المحاولات</span></div>
+    <div class="stat"><b>${r1(D.mean)}%</b><span>متوسط الطلاب</span></div>
+    <div class="stat"><b>${r1(D.med)}%</b><span>الوسيط</span></div>
+    <div class="stat"><b>${r1(D.avgs[D.avgs.length - 1])}%</b><span>أعلى متوسط</span></div>
+    <div class="stat"><b>${r1(D.avgs[0])}%</b><span>أدنى متوسط</span></div>
+    <div class="stat"><b>${r1(D.pass / list.length * 100)}%</b><span>نسبة النجاح (≥${CFG.PASS_PCT}%) — ${D.pass} طالباً</span></div>
+    <div class="stat"><b>${list.length - D.pass}</b><span>دون حد النجاح</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>توزيع المتوسطات</h3>${D.bins.map((b, i) => `<div class="hb"><span class="l">${b[0]}%</span><div class="t"><i style="width:${D.cnt[i] / mx * 100}%"></i></div><span class="v">${D.cnt[i]} طالب</span></div>`).join('')}</div>
+    <div class="card"><h3>متوسط كل محاولة</h3>${[0, 1, 2].map(i => { const v = D.nth(i); return `<div class="hb"><span class="l">المحاولة ${i + 1}</span><div class="t"><i style="width:${v || 0}%"></i></div><span class="v">${v === null ? '—' : r1(v) + '%'}</span></div>`; }).join('')}
+      <h3 style="margin-top:14px">متوسط الصفوف</h3>${GRADES.filter(g => D.grp[g]).map(g => { const v = D.grp[g].reduce((x, y) => x + y, 0) / D.grp[g].length; return `<div class="hb"><span class="l">${g}</span><div class="t"><i style="width:${v}%"></i></div><span class="v">${r1(v)}%</span></div>`; }).join('')}</div>
+  </div>
+  <div class="card"><h3>مؤشرات المتابعة</h3><p>محاولات سُلّمت تلقائياً بعد إغلاق الصفحة: <b>${D.autos}</b></p><p>طلاب لديهم محاولات بإجابات سريعة جداً (قد تستدعي المراجعة): <b>${D.flagged}</b></p></div>` : '<div class="card mute">لا توجد نتائج لعرض الإحصائيات.</div>');
+  bindFilters();
+  const p = document.getElementById('pdf'); if (p) p.onclick = () => pdfStats(rows);
+}
+
+/* ---------- الرسائل ---------- */
+function msgs(body) {
+  const list = threadsList().sort((a, b) => (b.th.last || 0) - (a.th.last || 0));
+  body.innerHTML = list.length ? list.map(({ sid, k, th }) => {
+    const ps = postsOf(th), lastP = ps[ps.length - 1] || {}, nw = newForT(th);
+    return `<div class="rv thr ${nw ? 'new' : ''}" data-sid="${esc(sid)}" data-k="${esc(k)}">
+      <div class="row" style="justify-content:space-between"><b>${esc(th.name)}${nw ? `<span class="badge">${nw}</span>` : ''}</b><span class="mute">${fmtDT(th.last || th.created)}</span></div>
+      <div class="mute">${esc(th.grade)} - شعبة ${esc(th.section)} | الهوية <span class="ltr">${esc(sid)}</span> | <span class="tag">${esc(th.type)}</span> | ${ps.length} رسالة${lastP.f === 't' ? ' | <span class="tag ok">تم الرد</span>' : ''}</div>
+      <p style="white-space:pre-wrap;margin-top:4px">${lastP.f === 't' ? '<b>ردّك:</b> ' : ''}${esc((lastP.x || '').slice(0, 160))}</p></div>`;
+  }).join('') : '<div class="card mute">لا توجد رسائل.</div>';
+  body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => thread(b.dataset.sid, b.dataset.k));
+}
+function thread(sid, k, keep) {
+  const th = (MSG[sid] || {})[k];
+  let ov = document.getElementById('ovt');
+  if (!th) { if (ov) ov.remove(); openThread = null; return; }
+  openThread = { sid, k };
+  const txt = ov && ov.querySelector('#tx') ? ov.querySelector('#tx').value : '';
+  if (!ov) { ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ovt'; document.body.appendChild(ov); }
+  const ps = postsOf(th), lastT = ps.filter(p => p.f === 't').pop();
+  ov.innerHTML = `<div class="box">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(th.name)}</h2><button class="btn sm ghost" id="x">إغلاق ✕</button></div>
+    <p class="mute">${esc(th.grade)} - شعبة ${esc(th.section)} | <span class="tag">${esc(th.type)}</span> | بدأت ${fmtDT(th.created)}</p>
+    <div class="chat">${ps.map(p => `<div class="bub ${p.f === 't' ? 'me' : 'other'}">${p.f === 't' ? '<b>ردّك</b><br>' : ''}${esc(p.x)}<small>${fmtDT(p.ts)}${p === lastT && (th.sSeen || 0) >= p.ts ? ' • قرأه الطالب ✓✓' : ''}</small></div>`).join('')}</div>
+    <form id="f"><textarea id="tx" rows="3" maxlength="2000" placeholder="اكتب ردك..." required></textarea>
+      <div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn" type="submit">إرسال الرد</button><button class="btn sm bad" type="button" id="del">🗑 حذف المحادثة</button></div></form></div>`;
+  if (txt) ov.querySelector('#tx').value = txt;
+  if (!keep) ov.scrollTop = 0;
+  if (ps.some(p => p.f === 's' && p.ts > (th.tSeen || 0))) R('messages/' + sid + '/' + k + '/tSeen').set(now()).catch(() => {});
+  const close = () => { ov.remove(); openThread = null; render(); };
+  ov.querySelector('#x').onclick = close;
+  ov.onclick = e => { if (e.target === ov) close(); };
+  ov.querySelector('#del').onclick = () => { if (confirm('حذف المحادثة كاملة؟ تختفي عند الطالب أيضاً.')) { R('messages/' + sid + '/' + k).remove().then(() => { openThread = null; ov.remove(); toast('تم الحذف'); }, fail); } };
+  ov.querySelector('#f').onsubmit = e => {
+    e.preventDefault();
+    const tx = ov.querySelector('#tx'), text = tx.value.trim(); if (!text) return;
+    const t = now(), pk = R('x').push().key, up = {};
+    up['posts/' + pk] = { f: 't', x: text, ts: t }; up.last = t; up.lastFrom = 't'; up.tSeen = t;
+    tx.value = ''; tx.blur();
+    R('messages/' + sid + '/' + k).update(up).catch(err => { tx.value = text; fail(err); });
+  };
+}
+
+/* ---------- التقارير: Excel ---------- */
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+async function exportExcel(rows) {
+  try { await loadXLSX(); } catch (e) { return toast('تعذّر تحميل أداة Excel. تحقق من الاتصال.'); }
+  const list = sortedList(rows);
+  const res = [['الترتيب في الصف', 'الاسم', 'الهوية', 'الصف', 'الشعبة', 'المحاولة 1', 'المحاولة 2', 'المحاولة 3', 'محاولات أخرى', 'المتوسط %', 'عدد المحاولات', 'آخر تسليم']]
+    .concat(list.map(r => [r.rk ? r.rk.rank : '', r.s.name, r.s.id, r.s.grade, +r.s.section, ...[0, 1, 2].map(i => r.st.sc[i] ? r.st.sc[i].total : ''),
+      r.st.sc.slice(3).map(x => x.total).join(' ، '), r.st.n ? r1(r.st.avgPct) : '', r.st.n, r.st.n ? fmtDT(r.s.attempts[r.st.n - 1].submit) : '']));
+  const att = [['الاسم', 'الهوية', 'الصف', 'الشعبة', 'المحاولة', 'الدرجة', 'من', 'النسبة %', 'اختيار من متعدد', 'صح/خطأ', 'البدء', 'التسليم', 'تسليم تلقائي']];
+  list.forEach(r => r.s.attempts.forEach((a, i) => { const sc = r.st.sc[i]; att.push([r.s.name, r.s.id, r.s.grade, +r.s.section, a.n, sc.total, sc.max, r1(sc.pct), sc.m, sc.t, fmtDT(a.start), fmtDT(a.submit), a.auto ? 'نعم' : '']); }));
+  const { arr } = errAgg(filtered(rows));
+  const er = [['السؤال', 'النوع', 'الدرس', 'ظهر', 'أخطأ', 'نسبة الخطأ %', 'الإجابة الصحيحة', 'أكثر إجابة خاطئة']]
+    .concat(arr.map(g => [g.it.q, g.it.t === 'm' ? 'اختيار' : 'صح/خطأ', g.it.l, g.asked, g.wrong, r1(g.wrong / g.asked * 100), rightText(g.it), g.top ? g.top[0] + ' (' + g.top[1] + ')' : (g.none ? 'بدون إجابة' : '')]));
+  const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  const add = (data, name, widths) => { const ws = XLSX.utils.aoa_to_sheet(data); ws['!cols'] = widths.map(w => ({ wch: w })); ws['!views'] = [{ RTL: true }]; XLSX.utils.book_append_sheet(wb, ws, name); };
+  add(res, 'النتائج', [10, 28, 14, 12, 8, 10, 10, 10, 12, 10, 10, 24]);
+  add(att, 'المحاولات', [28, 14, 12, 8, 8, 8, 6, 9, 12, 9, 24, 24, 10]);
+  add(er, 'الأخطاء الشائعة', [60, 10, 7, 7, 7, 11, 30, 30]);
+  XLSX.writeFile(wb, 'نتائج-اختبار-التفسير-' + new Date(now()).toISOString().slice(0, 10) + '.xlsx');
+}
+
+/* ---------- التقارير: PDF (طباعة) ---------- */
+function pdfResults(list) {
+  const D = statData(allRows());
+  printHtml('تقرير نتائج اختبار التفسير', `<p>${esc(filterLabel())} — عدد الطلاب: ${list.length}</p>
+  <table><thead><tr><th>#</th><th>الترتيب</th><th>الاسم</th><th>الهوية</th><th>الصف</th><th>الشعبة</th><th>م1</th><th>م2</th><th>م3</th><th>المتوسط %</th><th>المحاولات</th></tr></thead><tbody>
+  ${list.map((r, i) => `<tr><td>${i + 1}</td><td>${r.rk ? r.rk.rank : '—'}</td><td>${esc(r.s.name)}</td><td class="ltr">${esc(r.s.id)}</td><td>${esc(r.s.grade)}</td><td>${r.s.section}</td>${[0, 1, 2].map(k => `<td>${r.st.sc[k] ? r.st.sc[k].total : '—'}</td>`).join('')}<td><b class="${r.st.n && r.st.avgPct >= CFG.PASS_PCT ? 'ok' : 'bad'}">${r.st.n ? r1(r.st.avgPct) + '%' : '—'}</b></td><td>${r.st.n}</td></tr>`).join('')}
+  </tbody></table>${D.list.length ? `<p class="box">متوسط الطلاب: ${r1(D.mean)}%</p><p class="box">نسبة النجاح: ${r1(D.pass / D.list.length * 100)}%</p>` : ''}`, true);
+}
+function pdfStudent(id) {
+  const s = STU[id]; if (!s) return;
+  const st = studentStats(s), rk = allRows().find(r => r.s.id === id).rk;
+  printHtml('تقرير الطالب: ' + s.name, `<p><span class="box">الهوية: <span class="ltr">${esc(s.id)}</span></span><span class="box">${esc(s.grade)} - شعبة ${esc(s.section)}</span><span class="box">المتوسط: ${st.n ? r1(st.avgPct) + '%' : '—'} (${countWord(st.n)})</span>${rk ? `<span class="box">الترتيب: ${rk.rank} من ${rk.of}</span>` : ''}</p>
+  <table><thead><tr><th>المحاولة</th><th>الدرجة</th><th>النسبة</th><th>اختيار</th><th>صح/خطأ</th><th>البدء</th><th>التسليم</th><th>ملاحظات</th></tr></thead><tbody>
+  ${s.attempts.map((a, i) => { const sc = st.sc[i]; return `<tr><td>${a.n}</td><td class="ltr">${sc.total}/${sc.max}</td><td class="${sc.pct >= CFG.PASS_PCT ? 'ok' : 'bad'}">${r1(sc.pct)}%</td><td>${sc.m}</td><td>${sc.t}</td><td>${fmtDT(a.start)}</td><td>${fmtDT(a.submit)}</td><td>${a.auto ? 'سُلّمت تلقائياً' : ''}</td></tr>`; }).join('')}</tbody></table>
+  ${s.attempts.map(a => { const w = a.items.filter(x => !isRight(x) && ITEMS[x.id]); return `<h2>أخطاء المحاولة ${a.n} (${w.length})</h2>${w.length ? `<table><thead><tr><th>السؤال</th><th>إجابته</th><th>الصحيحة</th></tr></thead><tbody>${w.map(x => { const it = ITEMS[x.id]; return `<tr><td>${esc(it.q)}</td><td class="bad">${esc(optText(x, it))}</td><td class="ok">${esc(rightText(it))}</td></tr>`; }).join('')}</tbody></table>` : '<p>لا أخطاء.</p>'}`; }).join('')}`);
+}
+function pdfStats(rows) {
+  const D = statData(rows), { arr, byLesson } = errAgg(filtered(rows));
+  if (!D.list.length) return toast('لا توجد نتائج للتقرير.');
+  printHtml('تقرير الإحصائيات والأخطاء الشائعة', `<p>${esc(filterLabel())}</p>
+  <p><span class="box">أدّى الاختبار: ${D.list.length}</span><span class="box">المحاولات: ${D.attempts}</span><span class="box">المتوسط: ${r1(D.mean)}%</span><span class="box">الوسيط: ${r1(D.med)}%</span><span class="box">الأعلى: ${r1(D.avgs[D.avgs.length - 1])}%</span><span class="box">الأدنى: ${r1(D.avgs[0])}%</span><span class="box">نسبة النجاح: ${r1(D.pass / D.list.length * 100)}% (${D.pass})</span></p>
+  <h2>توزيع المتوسطات</h2><table><thead><tr>${D.bins.map(b => `<th>${b[0]}%</th>`).join('')}</tr></thead><tbody><tr>${D.cnt.map(c => `<td>${c}</td>`).join('')}</tr></tbody></table>
+  <h2>متوسط الصفوف وكل محاولة</h2><table><tbody>${GRADES.filter(g => D.grp[g]).map(g => `<tr><th>${g}</th><td>${r1(D.grp[g].reduce((x, y) => x + y, 0) / D.grp[g].length)}%</td></tr>`).join('')}${[0, 1, 2].map(i => { const v = D.nth(i); return `<tr><th>المحاولة ${i + 1}</th><td>${v === null ? '—' : r1(v) + '%'}</td></tr>`; }).join('')}</tbody></table>
+  <h2>نسبة الإتقان حسب الدرس</h2><table><thead><tr><th>الدرس</th><th>العنوان</th><th>الإتقان</th></tr></thead><tbody>${Object.keys(byLesson).map(Number).sort((a, b) => a - b).map(l => `<tr><td>${l}</td><td>${esc(BANK.lessons[l] || '')}</td><td>${r1(byLesson[l].ok / byLesson[l].asked * 100)}%</td></tr>`).join('')}</tbody></table>
+  <h2>أكثر الأسئلة خطأً</h2><table><thead><tr><th>#</th><th>السؤال</th><th>ظهر</th><th>نسبة الخطأ</th><th>الصحيحة</th></tr></thead><tbody>${arr.slice(0, 25).map((g, i) => `<tr><td>${i + 1}</td><td>${esc(g.it.q)}</td><td>${g.asked}</td><td class="bad">${r1(g.wrong / g.asked * 100)}%</td><td>${esc(rightText(g.it))}</td></tr>`).join('')}</tbody></table>`);
+}
+
+/* ---------- الأدوات ---------- */
+function tools(body, rows) {
+  body.innerHTML = `
+  <div class="card"><h3>حذف كل البيانات</h3>
+    <p class="mute">يحذف جميع الطلاب والنتائج والرسائل وسجل المحذوفات من عقدة <span class="ltr">${CFG.ROOT}</span> فقط، ولا يمسّ بقية قاعدة البيانات. لا يمكن التراجع.</p>
+    <label>للتأكيد اكتب كلمة: حذف</label>
+    <div class="row"><input id="cf" style="max-width:220px" autocomplete="off"><button class="btn bad" id="wipe" disabled>حذف كل شيء</button></div></div>
+  <div class="card"><h3>معلومات</h3><p class="mute">الطلاب المسجلون: ${rows.length}. عدد الأسئلة في البنك: ${BANK.m.length} اختيار + ${BANK.t.length} صح/خطأ. الاختبار الواحد: ${CFG.MCQ_N} + ${CFG.TF_N} بلا تكرار بين محاولات الطالب. تعديل الإعدادات من أعلى ملف الصفحة (قسم CFG).</p></div>`;
+  const cf = document.getElementById('cf'), w = document.getElementById('wipe');
+  cf.oninput = () => { w.disabled = cf.value.trim() !== 'حذف'; };
+  w.onclick = () => {
+    if (cf.value.trim() !== 'حذف') return;
+    if (!confirm('سيتم حذف كل بيانات الاختبار نهائياً. متأكد؟') || !confirm('تأكيد أخير: حذف كل الطلاب والنتائج والرسائل؟')) return;
+    cf.value = ''; cf.blur();
+    R().remove().then(() => toast('تم حذف كل البيانات'), fail);
+  };
+}
+
+render();
+
+})();
+</script>
+</body>
+</html>
