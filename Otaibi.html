@@ -36,6 +36,7 @@ dialog pre{white-space:pre-wrap;line-height:2;font-family:inherit;font-size:16px
 
 
 <!--NAV--><style>.dlgNav{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}.dlgNav button{flex:1;min-width:118px;padding:12px 10px}.dlgNav button:disabled{opacity:.4;cursor:default}#dlgJump{width:92px;padding:11px 6px;font-size:16px;border:1px solid var(--line);border-radius:12px;text-align:center;background:#fff}dialog h3{margin:4px 0 8px;line-height:1.7}</style><!--/NAV-->
+<!--WRAP--><style>html,body{max-width:100%;overflow-x:hidden}.wrap,.res,#tocBox,#idxBox,#out{min-width:0;max-width:100%}.res,.snip,.snip mark,.res .meta,.badge,#tocBox div,#idxList,#idxList div,dialog,dialog h3,dialog pre,.note,.sug,#stats{overflow-wrap:anywhere;word-break:break-word}.badge{max-width:100%}input,select,button{max-width:100%;min-width:0}dialog pre{max-width:100%}</style><!--/WRAP-->
 </head>
 <body>
 <div id="bootMsg" style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99">
@@ -10611,5 +10612,7 @@ function renderIdx(){
 }
 document.getElementById('idxCat').onchange=renderIdx;
 document.getElementById('idxQ').addEventListener('input',renderIdx);
+
 </script>
-</body></html>
+</body>
+</html>
