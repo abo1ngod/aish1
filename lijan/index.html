@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التصويت على مسميات لجان الاختبارات | ثانوية عشيرة</title>
+<meta name="description" content="اختر ١٠ أسماء تفضّلها لمسميات لجان الاختبارات - ثانوية عشيرة، لجنة الضبط والتحكم">
+<meta name="theme-color" content="#056955">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#ceebd2;color:#062f1f;font-family:Tajawal,Tahoma,Arial,sans-serif;font-size:17px;line-height:1.6}
+p,h1,h2{margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid #a86d9c;outline-offset:2px}
+.page{max-width:720px;margin:0 auto;background:#e0f3e5;border:2px solid #062f1f;border-radius:18px;padding:5px}
+.in{border:1px solid #062f1f;border-radius:12px}
+header{background:#056955;color:#fff;text-align:center;padding:16px 12px 18px;border-bottom:6px solid #8f5a8e;border-radius:11px 11px 0 0}
+.school{font-size:20px;font-weight:700}
+.unit{font-size:17px;font-weight:500}
+.sep{width:90px;height:2px;background:#bedfaf;margin:10px auto}
+h1{font-size:31px;font-weight:700;line-height:1.4}
+main{padding:14px 12px}
+.intro{text-align:center;margin-bottom:12px}
+.card{background:#d4ebc8;border:1px solid #062f1f;border-radius:12px;overflow:hidden;margin-bottom:14px}
+.card h2{background:#bedfaf;text-align:center;font-size:19px;font-weight:700;padding:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+.name{min-height:54px;padding:8px;font-weight:500;background:#f8fcf6;border:1px solid #577965;border-radius:10px}
+.name[aria-pressed=true]{background:#6a4f79;border-color:#4c274a;color:#fff;font-weight:700}
+.bar{position:sticky;bottom:0;background:#e0f3e5;border-top:1px solid #577965;margin:0 -12px;padding:8px 12px 12px;text-align:center}
+.count{font-size:19px;font-weight:700}
+#msg{min-height:27px;font-size:16px;margin-bottom:6px}
+#msg.bad{color:#a01c1c;font-weight:500}
+#save{width:100%;min-height:50px;font-size:19px;font-weight:700;background:#056955;color:#fff;border:0;border-radius:10px}
+#save[aria-disabled=true]{background:#577965}
+.results{padding-top:16px}
+.results h2{text-align:center;font-size:21px;font-weight:700}
+#note{text-align:center;font-size:16px}
+.row{padding:8px 0}
+.line{display:flex;justify-content:space-between;gap:8px}
+.line b{font-weight:700}
+.track{height:11px;border-radius:6px;background:#f8fcf6;margin-top:2px;overflow:hidden}
+.fill{height:100%;background:#a86d9c;transition:width .4s}
+.top .fill{background:#056955}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="page"><div class="in">
+<header>
+  <p class="school">ثانوية عشيرة</p>
+  <p class="unit">لجنة الضبط والتحكم</p>
+  <div class="sep"></div>
+  <h1>يا مال العز</h1>
+  <p>صوّت لمسميات لجان الاختبارات</p>
+</header>
+<main>
+  <p class="intro">اختر ١٠ أسماء تفضّلها. اضغط الاسم لاختياره، واضغطه مرة أخرى لإلغائه.</p>
+  <div id="list"></div>
+  <div class="bar">
+    <p class="count">اخترت <span id="cnt">٠</span> من ١٠</p>
+    <p id="msg" aria-live="polite" aria-atomic="true"></p>
+    <button id="save" type="button">حفظ تصويتي</button>
+  </div>
+  <section class="results" id="results">
+    <h2>النتائج</h2>
+    <p id="note">تظهر لك النتائج بعد حفظ تصويتك.</p>
+    <div id="res"></div>
+  </section>
+</main>
+</div></div>
+<script>
+const FIREBASE = {
+  apiKey: "AIzaSyBxPO6RKsQ1Cq-mqlCpFTrCuIyxnYdB37U",
+  authDomain: "studentsystem-c1ab1.firebaseapp.com",
+  databaseURL: "https://studentsystem-c1ab1-default-rtdb.firebaseio.com",
+  projectId: "studentsystem-c1ab1"
+};
+const ROOT = 'lijan1448/votes';   // عقدة التصويت المستقلة
+const MAX = 10;
+// كل اسم يُحفظ بحرف ثابت (a إلى u)، فلا تغيّر ترتيب الأسماء بعد بدء التصويت
+const GROUPS = [
+  ['حماة الوطن', ['درع الوطن','حماة الحدود','حماة الأجواء','حماة السواحل','عين الوطن','سياج الوطن','سند الوطن']],
+  ['قيم الجندي', ['الشجاعة','الوفاء','التضحية','الإخلاص','الثبات','الإقدام','الانضباط']],
+  ['الوفاء للأبطال', ['تحية للأبطال','فخر الوطن','وفاء لأسر الأبطال','عطاء لا يُنسى','أهل العز','رفقاء العز','عهد الوفاء']]
+];
+const NAMES = GROUPS.flatMap(g => g[1]);
+const code = i => String.fromCharCode(97 + i);
+const $ = id => document.getElementById(id);
+const ar = n => Math.round(n).toLocaleString('ar-EG');
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+// معرّف عشوائي للجهاز، لا يدل على صاحبه
+let me = get('lijan1448_id');
+if (!me) {
+  me = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+  put('lijan1448_id', me);
+}
+
+let sel = [], votes = {}, mine = '', dirty = false, pending = false;
+const buttons = [];
+
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function say(t, bad) { $('msg').textContent = t; $('msg').className = bad ? 'bad' : ''; }
+// ترتيب عشوائي يثبت على الجهاز
+function layout() {
+  let o = null;
+  try { o = JSON.parse(get('lijan1448_order')); } catch (e) {}
+  const perm = (a, base, n) => Array.isArray(a) && a.length === n && a.slice().sort((x, y) => x - y).every((v, i) => v === base + i);
+  if (!Array.isArray(o) || o.length !== 3 || !perm(o.map(g => g && g[0]), 0, 3) || !o.every(g => perm(g[1], g[0] * 7, 7))) {
+    o = shuffle([0, 1, 2]).map(g => [g, shuffle([0,1,2,3,4,5,6].map(n => g * 7 + n))]);
+    put('lijan1448_order', JSON.stringify(o));
+  }
+  return o;
+}
+layout().forEach(([g, items]) => {
+  const card = document.createElement('div'); card.className = 'card';
+  const h = document.createElement('h2'); h.textContent = GROUPS[g][0];
+  const grid = document.createElement('div'); grid.className = 'grid';
+  items.forEach(i => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'name'; b.textContent = NAMES[i];
+    b.onclick = () => toggle(i);
+    buttons[i] = b; grid.appendChild(b);
+  });
+  card.append(h, grid); $('list').appendChild(card);
+});
+function paint() {
+  buttons.forEach((b, i) => b.setAttribute('aria-pressed', sel.includes(i)));
+  $('cnt').textContent = ar(sel.length);
+}
+function toggle(i) {
+  if (pending) return;
+  if (sel.includes(i)) sel = sel.filter(x => x !== i);
+  else if (sel.length >= MAX) return say('اكتملت العشرة. ألغِ اسمًا ثم اختر «' + NAMES[i] + '».', true);
+  else sel.push(i);
+  dirty = true; paint();
+  say(sel.length === MAX ? 'اكتمل اختيارك، اضغط الحفظ.' : 'المتبقي: ' + ar(MAX - sel.length));
+}
+// يقبل فقط تصويتًا من عشرة أسماء مختلفة
+function valid(v) { return !!v && typeof v.p === 'string' && /^[a-u]{10}$/.test(v.p) && new Set(v.p).size === MAX; }
+function syncMine() {
+  mine = valid(votes[me]) ? votes[me].p : '';
+  if (mine && !dirty) { sel = [...mine].map(c => c.charCodeAt(0) - 97); paint(); }
+  $('save').textContent = mine ? 'حفظ التعديل' : 'حفظ تصويتي';
+}
+function draw() {
+  if (!mine) { $('note').textContent = 'تظهر لك النتائج بعد حفظ تصويتك.'; $('res').textContent = ''; return; }
+  const all = Object.values(votes).filter(valid);
+  const c = NAMES.map((_, i) => all.filter(v => v.p.includes(code(i))).length);
+  const order = NAMES.map((_, i) => i).sort((x, y) => c[y] - c[x] || x - y);
+  $('note').textContent = 'عدد المصوتين: ' + ar(all.length) + '. الأخضر للعشرة الأعلى تصويتًا.';
+  $('res').innerHTML = order.map((i, r) => {
+    const w = Math.round(c[i] / all.length * 100);
+    return `<div class="row${r < MAX ? ' top' : ''}"><div class="line"><b>${NAMES[i]}</b><span>الأصوات: ${ar(c[i])} (${ar(w)}٪)</span></div><div class="track"><div class="fill" style="width:${w}%"></div></div></div>`;
+  }).join('');
+}
+
+let ref = null;
+try {
+  firebase.initializeApp(FIREBASE);
+  ref = firebase.database().ref(ROOT);
+  ref.on('value', s => {
+    votes = s.val() || {};
+    if (pending) return;
+    const before = mine;
+    syncMine(); draw();
+    if (mine && !before && !dirty) say('سبق أن صوّت من هذا الجهاز، ويمكنك التعديل.');
+  }, () => say('تعذّر الوصول إلى قاعدة البيانات.', true));
+} catch (e) { say('تعذّر الاتصال. تحقق من الإنترنت ثم أعد فتح الصفحة.', true); }
+
+$('save').onclick = () => {
+  if (pending) return;
+  if (sel.length < MAX) return say('اختر ١٠ أسماء قبل الحفظ. المتبقي: ' + ar(MAX - sel.length), true);
+  if (!ref) return say('تعذّر الاتصال. أعد فتح الصفحة.', true);
+  const first = !mine;
+  pending = true; $('save').setAttribute('aria-disabled', 'true'); say('جارٍ الحفظ...');
+  const slow = setTimeout(() => say('الاتصال ضعيف، أبقِ الصفحة مفتوحة حتى يكتمل الحفظ.', true), 10000);
+  const p = sel.slice().sort((x, y) => x - y).map(code).join('');
+  ref.child(me).set({ p, t: firebase.database.ServerValue.TIMESTAMP }, err => {
+    clearTimeout(slow); pending = false; $('save').removeAttribute('aria-disabled');
+    if (err) { syncMine(); draw(); return say('لم يُحفظ تصويتك. حاول مرة أخرى لاحقًا.', true); }
+    dirty = false; syncMine(); draw();
+    say(first ? 'حُفظ تصويتك، شكرًا لك.' : 'حُدّث تصويتك دون احتسابه مرتين.');
+    if (first) $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+};
+</script>
+</body>
+</html>
